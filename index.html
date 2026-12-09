@@ -713,7 +713,7 @@
     <details class="reveal"><summary>Do I need to jailbreak? <span class="plus"></span></summary><div class="ans"><div><p>No. SpoofMe uses the location simulation Apple ships inside iOS for app developers.</p></div></div></details>
     <details class="reveal"><summary>SpoofMe can't find my iPhone. <span class="plus"></span></summary><div class="ans"><div><p>Unlock it, use a data cable rather than a charge-only one, and tap Trust. On Windows, install Apple Devices from the Microsoft Store so the iPhone driver is present.</p></div></div></details>
     <details class="reveal"><summary>I can't find Developer Mode in Settings. <span class="plus"></span></summary><div class="ans"><div><p>Plug your iPhone in with SpoofMe open and click "Don't see it? Show it" in the setup checklist. The option then appears under Privacy &amp; Security.</p></div></div></details>
-    <details class="reveal"><summary>My computer says the app is from an unknown developer. <span class="plus"></span></summary><div class="ans"><div><p>On Mac, open System Settings › Privacy &amp; Security, scroll down and click Open Anyway. On Windows, choose More info › Run anyway. You only need to do this once.</p></div></div></details>
+    <details class="reveal"><summary>My computer says it can't verify SpoofMe. Is it safe? <span class="plus"></span></summary><div class="ans"><div><p>Yes. The warning appears because SpoofMe is a new independent app that isn't registered with Apple's or Microsoft's paid publisher program yet. It doesn't mean anything harmful was found. SpoofMe only talks to your iPhone over the cable and to spoofme.net to check your plan.</p><p>On Mac: click Done, open System Settings › Privacy &amp; Security, scroll down, click Open Anyway and confirm. On Windows: click More info › Run anyway. You only need to do this once.</p></div></div></details>
     <details class="reveal"><summary>How do I turn Developer Mode off afterwards? <span class="plus"></span></summary><div class="ans"><div><p>Settings › Privacy &amp; Security › Developer Mode › off. Your iPhone restarts and everything is back to normal.</p></div></div></details>
   </div>
 </section>
@@ -775,13 +775,14 @@
       </div>
       <ol class="after-steps" data-os="mac">
         <li data-os="mac"><b>Install</b><span>Open the downloaded file and drag SpoofMe into Applications.</span></li>
-        <li data-os="mac"><b>Open it the first time</b><span>If macOS says it can't check the app, go to System Settings › Privacy &amp; Security, scroll down and click Open Anyway.</span></li>
+        <li data-os="mac"><b>Open it the first time</b><span>If macOS says "SpoofMe" Not Opened, click Done. Then go to System Settings › Privacy &amp; Security, scroll down and click Open Anyway. Only needed once.</span></li>
         <li data-os="mac"><b>Plug in your iPhone</b><span>The app walks you through Trust and Developer Mode, then you pick a place.</span></li>
         <li data-os="win"><b>Install</b><span>Run SpoofMe-Windows-Setup. If Windows warns you, click More info › Run anyway.</span></li>
         <li data-os="win"><b>Get the iPhone driver</b><span>Install Apple Devices from the Microsoft Store if you don't have iTunes.</span></li>
         <li data-os="win"><b>Plug in your iPhone</b><span>Open SpoofMe and follow the checklist for Trust and Developer Mode.</span></li>
       </ol>
       <p class="reqs">You'll need: an iPhone on iOS 15 or later, a data cable, and an internet connection.</p>
+      <p class="reqs">Seeing a security warning? That's normal for new independent apps. SpoofMe doesn't carry Apple's or Microsoft's paid publisher badge yet, so your computer asks you to confirm once. The app only talks to your iPhone over the cable and to spoofme.net to check your plan.</p>
     </div>
   </div>
 </section>
@@ -1080,8 +1081,8 @@ addEventListener("DOMContentLoaded", () => {
 
   const stepsHTML = (list) => list.map((t, i) => `<div><b>${i + 1}</b><span>${t}</span></div>`).join("");
   const installSteps = () => pendingOS === "win"
-    ? ["Open <strong>SpoofMe-Windows-Setup.exe</strong> and follow the installer.", "Plug in your iPhone with a cable and tap <strong>Trust</strong>.", "Follow the setup checklist in SpoofMe, then pick a place."]
-    : ["Open the downloaded file and drag <strong>SpoofMe</strong> into Applications.", "Plug in your iPhone with a cable and tap <strong>Trust</strong>.", "Follow the setup checklist in SpoofMe, then pick a place."];
+    ? ["Open <strong>SpoofMe-Windows-Setup.exe</strong>. If a blue \"Windows protected your PC\" box appears, click <strong>More info › Run anyway</strong>.", "Plug in your iPhone with a cable and tap <strong>Trust</strong>.", "Follow the setup checklist in SpoofMe, then pick a place."]
+    : ["Open the downloaded file and drag <strong>SpoofMe</strong> into Applications, then open it.", "If macOS says <strong>\"SpoofMe\" Not Opened</strong>, click Done. Open <strong>System Settings › Privacy &amp; Security</strong>, scroll down, click <strong>Open Anyway</strong> and confirm. You only do this once.", "Plug in your iPhone with a cable, tap <strong>Trust</strong> and follow the checklist in SpoofMe."];
 
   function startDownload() {
     if (!pendingHref || pendingHref.endsWith("#")) return;
