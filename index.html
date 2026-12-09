@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090B">
+<title>SpoofMe: set your iPhone's location from your computer</title>
+<meta name="description" content="Pick a place on the map and your iPhone reports it to every app. No jailbreak.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #09090B; --raise: #121216; --line: #222229;
+    --text: #EDEDEF; --muted: #8B8B96;
+    --mint: #8BF0C8; --ghost: #A08CFF;
+    --ease: cubic-bezier(.22,1,.36,1); --ease-io: cubic-bezier(.76,0,.24,1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Geist", system-ui, sans-serif; overflow-x: hidden; }
+  body:not(.ready) { overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 4px; }
+
+  /* ---------- LOGO: a real pin and its spoofed twin ---------- */
+  .logo-mark { width: 26px; height: 26px; display: block; overflow: visible; }
+  .logo-mark .ghost { fill: none; stroke: var(--ghost); stroke-width: 1.6; }
+  .logo-mark .real { fill: var(--mint); }
+  .logo-mark .hole { fill: var(--bg); }
+
+  /* ---------- INTRO ---------- */
+  #intro { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: grid; place-items: center;
+           clip-path: inset(0 0 0 0); transition: clip-path 1s var(--ease-io); cursor: pointer; }
+  #intro.done { clip-path: inset(0 0 100% 0); }
+  .intro-inner { display: flex; align-items: center; gap: 18px; }
+  .intro-inner .logo-mark { width: 64px; height: 64px; }
+  .intro-inner .real-g { animation: pinDrop .9s var(--ease) .15s both; transform-origin: 12px 22px; }
+  .intro-inner .ghost-g { animation: ghostSplit 1s var(--ease) .75s both; }
+  @keyframes pinDrop { from { transform: translateY(-26px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes ghostSplit { from { transform: translate(0,0); opacity: 0; } 30% { opacity: .9; } to { transform: translate(9px,-5px); opacity: 1; } }
+  .intro-word { font: 600 clamp(48px, 9vw, 104px)/1 "Geist", sans-serif; letter-spacing: -.05em; display: flex; overflow: hidden; padding: .08em 0; }
+  .intro-word span { display: inline-block; animation: letterUp .9s var(--ease) both; }
+  .intro-word .gap { width: .26em; }
+  .intro-word .me { color: var(--mint); }
+  /* emoji: Apple's set wherever the device has it */
+  .emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; letter-spacing: 0; font-weight: 400; }
+  .intro-word .emo { font-size: .78em; align-self: center; margin-left: .06em; animation: letterUp .9s var(--ease) both, hush 1.6s var(--ease-io) 1.5s both; }
+  @keyframes hush { 0%, 100% { rotate: 0deg; } 30% { rotate: -9deg; } 60% { rotate: 6deg; } }
+  h1 .emo { font-size: .72em; display: inline-block; margin-left: .26em; vertical-align: .06em; transform-origin: 50% 70%; animation: peek 4.5s var(--ease-io) 2.4s infinite; }
+  @keyframes peek { 0%, 70%, 100% { translate: 0 0; } 76% { translate: -.06em 0; } 84% { translate: .06em 0; } 90% { translate: 0 0; } }
+  @keyframes letterUp { from { transform: translateY(105%); opacity: 0; filter: blur(6px); } to { transform: none; opacity: 1; filter: none; } }
+  .intro-bar { position: absolute; bottom: 48px; left: 50%; width: 160px; height: 1px; background: var(--line); transform: translateX(-50%); overflow: hidden; }
+  .intro-bar::after { content: ""; position: absolute; inset: 0; background: var(--mint); transform-origin: left; animation: load 2.2s var(--ease-io) both; }
+  @keyframes load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .intro-coords { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+
+  /* ---------- NAV ---------- */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; transition: background .4s, backdrop-filter .4s, border-color .4s; border-bottom: 1px solid transparent; }
+  nav.scrolled { background: rgba(9,9,11,.72); backdrop-filter: blur(14px); border-color: var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 19px "Geist", sans-serif; letter-spacing: -.03em; }
+  .brand b { color: var(--mint); font-weight: 600; }
+  nav .links { display: flex; gap: 30px; font-size: 14px; color: var(--muted); }
+  nav .links a { transition: color .2s; } nav .links a:hover { color: var(--text); }
+  .nav-cta { font-size: 14px; padding: 8px 16px; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 500; transition: transform .3s var(--ease); }
+  .nav-cta:hover { transform: translateY(-1px); }
+
+  /* ---------- HERO ---------- */
+  .hero { min-height: 100vh; display: flex; align-items: center; position: relative; padding: 110px 0 60px; }
+  .hero::before { content: ""; position: absolute; width: 900px; height: 900px; right: -300px; top: -200px; pointer-events: none;
+    background: radial-gradient(circle, rgba(139,240,200,.09), transparent 60%); filter: blur(20px); animation: drift 18s ease-in-out infinite alternate; }
+  .hero::after { content: ""; position: absolute; width: 700px; height: 700px; left: -300px; bottom: -300px; pointer-events: none;
+    background: radial-gradient(circle, rgba(160,140,255,.08), transparent 60%); animation: drift 22s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(-80px, 60px); } }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; position: relative; z-index: 1; }
+  .hero .wrap > * { min-width: 0; }
+  .tilt { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0); transform-style: preserve-3d; will-change: transform; }
+  .tilt .app { position: relative; }
+  .glare { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: var(--glare, 0); transition: opacity .4s;
+           background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(139,240,200,.14), rgba(160,140,255,.06) 40%, transparent 70%); }
+  .kicker { font-size: 14px; color: var(--muted); margin: 0 0 22px; display: flex; gap: 10px; align-items: center; }
+  .kicker .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(139,240,200,.6); animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(139,240,200,0); } 100% { box-shadow: 0 0 0 0 rgba(139,240,200,0); } }
+  h1 { font: 600 clamp(44px, 6.2vw, 82px)/.98 "Geist", sans-serif; letter-spacing: -.055em; margin: 0 0 26px; }
+  .line { display: block; overflow: hidden; padding-bottom: .24em; margin-bottom: -.18em; }
+  .line > span { display: inline-block; white-space: nowrap; transform: translateY(110%); transition: transform 1.1s var(--ease); }
+  .ready .line > span { transform: none; }
+  .ready .line:nth-child(2) > span { transition-delay: .08s; }
+  .ready .line:nth-child(3) > span { transition-delay: .16s; }
+  .fade { opacity: 0; transform: translateY(18px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+  .ready .fade { opacity: 1; transform: none; }
+  .ready .fade.d1 { transition-delay: .3s; } .ready .fade.d2 { transition-delay: .42s; } .ready .fade.d3 { transition-delay: .54s; } .ready .fade.d4 { transition-delay: .5s; }
+  .lede { color: var(--muted); font-size: 19px; max-width: 30em; margin: 0 0 34px; }
+  .hero h1 { margin-bottom: 14px; }
+  .rotator { width: 100%; font: 500 clamp(24px, 3.2vw, 38px)/1.2 "Geist", sans-serif; letter-spacing: -.035em; color: var(--muted);
+             margin: 0 0 34px; height: 2.45em; overflow: hidden; position: relative; }
+  .rot-word { display: inline-block; white-space: normal; text-wrap: balance; transition: transform .7s var(--ease), opacity .5s var(--ease), filter .5s var(--ease); }
+  .rot-word b { color: var(--mint); font-weight: 500; }
+  .rot-word.out { transform: translateY(-80%); opacity: 0; filter: blur(6px); }
+  .rot-word.in { transform: translateY(80%); opacity: 0; filter: blur(6px); transition: none; }
+  @media (max-width: 560px) { .rotator { height: 2.5em; } }
+  .cta-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px; font: 500 15px "Geist", sans-serif;
+         transition: transform .35s var(--ease), background .3s, border-color .3s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { background: var(--mint); color: #062018; }
+  .btn.secondary { border: 1px solid var(--line); color: var(--text); }
+  .btn.secondary:hover { border-color: var(--muted); }
+  .btn svg { width: 16px; height: 16px; }
+  /* magnetic download buttons: drift toward the cursor, with a shine that follows it */
+  [data-magnet] { position: relative; isolation: isolate; overflow: hidden; will-change: translate;
+                  transition: transform .35s var(--ease), background .3s, border-color .3s, box-shadow .35s var(--ease), scale .2s var(--ease); }
+  [data-magnet] > .mag-in { display: inline-flex; align-items: center; gap: inherit; will-change: translate; pointer-events: none; }
+  [data-magnet]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity .3s;
+                          background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.55), transparent 70%); }
+  [data-magnet].mag-on::before { opacity: 1; }
+  [data-magnet].mag-on { box-shadow: 0 14px 40px -12px rgba(139,240,200,.65); }
+  [data-magnet]:active { scale: .96; }
+  .fine { font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+  /* app window mock */
+  .app { background: var(--raise); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+         box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.02) inset; }
+  .app-bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .app-bar i { width: 10px; height: 10px; border-radius: 50%; background: #2A2A31; }
+  .app-bar span { margin-left: auto; margin-right: auto; font-size: 12px; color: var(--muted); padding-right: 40px; }
+  .app-search { margin: 14px; padding: 11px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+  .app-search .typed { color: var(--text); }
+  .app-search .caret { width: 1.5px; height: 16px; background: var(--mint); animation: caret 1s steps(1) infinite; margin-left: -8px; }
+  @keyframes caret { 50% { opacity: 0; } }
+  .app-map { position: relative; margin: 0 14px; border-radius: 12px; overflow: hidden; aspect-ratio: 2.2 / 1; background: #0D0D11; }
+  .app-map canvas { width: 100%; height: 100%; display: block; }
+  .app-pin { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transition: left 1.4s var(--ease-io), top 1.4s var(--ease-io); }
+  .app-pin::before { content: ""; position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 18px var(--mint); }
+  .app-pin::after { content: ""; position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; border: 1.5px solid var(--mint); animation: ring 2s var(--ease) infinite; }
+  @keyframes ring { from { transform: scale(1); opacity: .8; } to { transform: scale(4.5); opacity: 0; } }
+  .app-foot { display: flex; justify-content: space-between; align-items: center; padding: 14px; font-size: 13px; }
+  .app-foot .st { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .app-foot .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
+  .app-foot .coords { color: var(--mint); font-size: 12px; transition: opacity .3s; }
+  .app-set { padding: 8px 16px; border-radius: 8px; background: var(--mint); color: #062018; font-weight: 500; font-size: 13px; transition: transform .2s; }
+  .app-set.press { transform: scale(.94); }
+
+  /* ---------- JOURNEY (scroll-driven world map) ---------- */
+  #journey { height: 420vh; position: relative; }
+  .sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  #world { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sticky::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(9,9,11,.9) 100%), linear-gradient(90deg, rgba(9,9,11,.85), transparent 45%); }
+  .captions { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 2; pointer-events: none; }
+  .cap { position: absolute; left: 28px; right: 28px; top: 0; transform: translateY(-50%); max-width: 440px; opacity: 0; transition: opacity .7s var(--ease), transform .9s var(--ease); }
+  .cap.on { opacity: 1; }
+  .cap:not(.on) { transform: translateY(calc(-50% + 24px)); }
+  .cap .step { font-size: 13px; color: var(--mint); margin-bottom: 14px; display: block; }
+  .cap h2 { font: 600 clamp(34px, 4.6vw, 58px)/1.02 "Geist", sans-serif; letter-spacing: -.045em; margin: 0 0 14px; }
+  .cap p { color: var(--muted); margin: 0; font-size: 17px; }
+  .progress { position: absolute; z-index: 2; left: 28px; right: 28px; bottom: 36px; max-width: 1104px; margin: 0 auto; display: flex; gap: 8px; }
+  .progress div { flex: 1; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .progress span { display: block; height: 100%; background: var(--mint); transform-origin: left; transform: scaleX(0); }
+
+  /* ---------- SECTIONS ---------- */
+  section.block { padding: 140px 0; }
+  .eyebrowless h2, .block h2 { font: 600 clamp(36px, 5vw, 64px)/1 "Geist", sans-serif; letter-spacing: -.05em; margin: 0 0 18px; max-width: 14em; }
+  .sub { color: var(--muted); font-size: 18px; max-width: 34em; margin: 0 0 64px; }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); transition-delay: var(--d, 0s); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: s; }
+  ol.steps li { counter-increment: s; padding: 28px 24px 30px; border-radius: 16px; background: var(--raise); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  ol.steps li::before { content: counter(s); font: 500 13px "Geist Mono", monospace; color: var(--mint); display: block; margin-bottom: 48px; }
+  ol.steps li::after { content: ""; position: absolute; left: 24px; right: 24px; top: 60px; height: 1px; background: var(--line); }
+  ol.steps h3 { font: 600 20px "Geist", sans-serif; letter-spacing: -.02em; margin: 0 0 8px; }
+  ol.steps p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .uses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .use { background: var(--bg); padding: 34px 30px 38px; transition: background .4s; }
+  .use:hover { background: var(--raise); }
+  .use svg { width: 26px; height: 26px; stroke: var(--mint); fill: none; stroke-width: 1.6; margin-bottom: 26px; }
+  .use h3 { font: 600 20px "Geist", sans-serif; letter-spacing: -.02em; margin: 0 0 8px; }
+  .use p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .notlist { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 64px; }
+  .notlist h3 { font: 600 19px "Geist", sans-serif; margin: 0 0 6px; letter-spacing: -.02em; display: flex; gap: 12px; align-items: baseline; }
+  .notlist h3::before { content: ""; width: 14px; height: 1.5px; background: var(--ghost); flex: none; transform: translateY(-5px); }
+  .notlist p { margin: 0 0 0 26px; color: var(--muted); font-size: 15px; }
+
+  /* ---------- pricing ---------- */
+  .price-head { text-align: center; }
+  .price-head h2, .price-head .sub { margin-left: auto; margin-right: auto; }
+  .price-head .sub { margin-bottom: 40px; }
+  .billing { display: inline-flex; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--raise); gap: 4px; margin: 0 auto 36px; position: relative; }
+  .billing button { appearance: none; border: 0; background: transparent; color: var(--muted); font: 500 14.5px "Geist", sans-serif; padding: 10px 20px; border-radius: 999px; cursor: pointer; position: relative; z-index: 1; transition: color .3s; display: inline-flex; gap: 8px; align-items: center; }
+  .billing button[aria-checked="true"] { color: #08130E; }
+  .billing .bpill { z-index: 0; position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 999px; background: var(--mint); transition: transform .5s var(--ease), width .5s var(--ease); }
+  .billing .save { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: rgba(139,240,200,.14); color: var(--mint); transition: background .3s, color .3s; }
+  .billing button[aria-checked="true"] .save { background: rgba(8,19,14,.14); color: #08130E; }
+  .price-wrap { display: flex; justify-content: center; }
+  .price-card { width: min(520px, 100%); border-radius: 24px; padding: 1px; background: linear-gradient(160deg, rgba(139,240,200,.55), var(--line) 38%, var(--line) 70%, rgba(160,140,255,.45)); }
+  .price-in { border-radius: 23px; background: linear-gradient(160deg, #15161A, #0E0E11); padding: 36px 34px 30px; text-align: left; position: relative; overflow: hidden; }
+  .trial-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--mint); background: rgba(139,240,200,.08); border: 1px solid rgba(139,240,200,.25); padding: 6px 12px; border-radius: 999px; margin-bottom: 24px; }
+  .price-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .amount { font: 600 clamp(52px, 7vw, 72px)/1 "Geist", sans-serif; letter-spacing: -.05em; display: inline-block; transition: opacity .25s, transform .4s var(--ease), filter .25s; }
+  .amount.swap { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  .per { color: var(--muted); font-size: 17px; }
+  .per-month { color: var(--muted); font-size: 14px; min-height: 1.4em; margin: 8px 0 26px; }
+  .perks { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 12px; }
+  .perks li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; }
+  .perks svg { width: 18px; height: 18px; flex: none; margin-top: 2px; stroke: var(--mint); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .price-card .btn.big { width: 100%; justify-content: center; }
+  .pay-note { text-align: center; color: var(--muted); font-size: 13px; margin: 16px 0 0; line-height: 1.6; }
+  .pay-methods { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .pay-methods span { font: 500 12px "Geist", sans-serif; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; background: rgba(255,255,255,.02); }
+  .pay-methods span.upi { border-color: rgba(139,240,200,.35); color: var(--mint); }
+  .faq { max-width: 820px; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 24px 0; font: 500 19px "Geist", sans-serif; letter-spacing: -.02em; display: flex; justify-content: space-between; gap: 20px; }
+  summary::-webkit-details-marker { display: none; }
+  summary .plus { width: 14px; height: 14px; position: relative; flex: none; margin-top: 7px; }
+  summary .plus::before, summary .plus::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: var(--muted); transition: transform .4s var(--ease); }
+  summary .plus::after { transform: rotate(90deg); }
+  details[open] summary .plus::after { transform: rotate(0); }
+  .ans { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease); }
+  details[open] .ans { grid-template-rows: 1fr; }
+  .ans > div { overflow: hidden; }
+  .ans p { margin: 0 0 24px; color: var(--muted); font-size: 16px; max-width: 40em; }
+
+  .final { padding: 180px 0 160px; text-align: center; position: relative; overflow: hidden; }
+  .final .logo-mark { width: 54px; height: 54px; margin: 0 auto 36px; }
+  .final h2 { margin: 0 auto 20px; }
+  .final .sub { margin: 0 auto 40px; }
+  .final .cta-row { justify-content: center; }
+  .final .ghost-g { animation: ghostFloat 5s ease-in-out infinite; }
+  @keyframes ghostFloat { 0%,100% { transform: translate(9px,-5px); } 50% { transform: translate(13px,-9px); } }
+  .final .logo-mark .ghost-g { transform: translate(9px,-5px); }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 calc(36px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
+
+  @media (max-width: 920px) {
+    nav .links { display: none; }
+    .hero .wrap { grid-template-columns: 1fr; }
+    ol.steps { grid-template-columns: 1fr 1fr; }
+    .uses { grid-template-columns: 1fr 1fr; }
+    .notlist { grid-template-columns: 1fr; }
+    .sticky::after { background: radial-gradient(ellipse at center, transparent 35%, rgba(9,9,11,.9) 100%), linear-gradient(0deg, rgba(9,9,11,.95) 10%, transparent 55%); }
+    .captions { top: auto; bottom: 90px; transform: none; }
+    .cap { top: auto; bottom: 0; transform: none; }
+    .cap:not(.on) { transform: translateY(24px); }
+  }
+  @media (max-width: 560px) { ol.steps, .uses { grid-template-columns: 1fr; } .wrap { padding: 0 20px; } .cap { left: 20px; right: 20px; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+
+  /* ---------- DOWNLOAD ---------- */
+  @property --spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  .dl { padding: 150px 0 130px; position: relative; overflow: hidden; }
+  .dl::before { content: ""; position: absolute; left: 50%; top: 120px; width: 1000px; height: 700px; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(ellipse, rgba(139,240,200,.07), transparent 62%); }
+  .dl-head { text-align: center; position: relative; }
+  .dl-head .logo-mark { width: 54px; height: 54px; margin: 0 auto 32px; }
+  .dl-head .logo-mark .ghost-g { animation: ghostFloat 5s ease-in-out infinite; }
+  .dl-head h2 { margin: 0 auto 18px; }
+  .dl-head .sub { margin: 0 auto 56px; }
+  .dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 980px; margin: 0 auto; position: relative; align-items: stretch; }
+  .dl-card { position: relative; border-radius: 22px; padding: 1px; background: var(--line); transition: transform .5s var(--ease); }
+  .dl-card:hover { transform: translateY(-4px); }
+  .dl-card.rec { background: conic-gradient(from var(--spin), rgba(139,240,200,.9), rgba(160,140,255,.7) 25%, rgba(139,240,200,.15) 50%, rgba(160,140,255,.7) 75%, rgba(139,240,200,.9)); animation: spinBorder 7s linear infinite; }
+  .dl-card.rec::after { content: ""; position: absolute; inset: 20px; border-radius: 22px; background: radial-gradient(circle, rgba(139,240,200,.25), transparent 70%); filter: blur(40px); z-index: -1; }
+  @keyframes spinBorder { to { --spin: 360deg; } }
+  .dl-card-in { height: 100%; border-radius: 21px; background: var(--raise); padding: 32px 30px 28px; display: flex; flex-direction: column; }
+  .dl-card.rec .dl-card-in { background: linear-gradient(160deg, #15161A, #0E0E11); }
+  .dl-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+  .dl-top .os { width: 30px; height: 30px; color: var(--text); }
+  .badge-rec { font-size: 12.5px; font-weight: 500; color: #062018; background: var(--mint); padding: 5px 12px; border-radius: 999px; }
+  .dl-card h3 { font: 600 26px/1.1 "Geist", sans-serif; letter-spacing: -.035em; margin: 0 0 10px; }
+  .dl-desc { color: var(--muted); font-size: 15px; margin: 0 0 22px; }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chip-row .chip { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 8px 14px; font: 500 13.5px "Geist", sans-serif; cursor: pointer; transition: all .25s; }
+  .chip-row .chip span { opacity: .65; font-weight: 400; margin-left: 4px; }
+  .chip-row .chip[aria-checked="true"] { color: var(--text); border-color: var(--mint); background: rgba(139,240,200,.08); }
+  .btn.big { width: 100%; justify-content: center; padding: 17px 22px; font-size: 16px; margin-top: auto; }
+  .btn.big svg { width: 18px; height: 18px; }
+  .dl-card.rec .btn.big { box-shadow: 0 10px 40px -10px rgba(139,240,200,.5); }
+  .dl-meta { font-size: 12px; color: var(--muted); text-align: center; margin: 12px 0 0; min-height: 18px; }
+  .dl-help { font-size: 13px; color: var(--muted); margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  .dl-help b { color: var(--text); font-weight: 500; }
+  .chip-row .chip.on { color: var(--text); border-color: var(--mint); background: rgba(139,240,200,.08); cursor: default; }
+  .after { max-width: 980px; margin: 22px auto 0; border: 1px solid var(--line); border-radius: 22px; padding: 28px 30px; position: relative; background: rgba(18,18,22,.6); }
+  .after-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+  .after-head h3 { font: 600 19px "Geist", sans-serif; letter-spacing: -.02em; margin: 0; }
+  .mini-seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .mini-seg button { appearance: none; border: 0; background: none; color: var(--muted); font: 500 13px "Geist", sans-serif; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all .25s; }
+  .mini-seg button[aria-selected="true"] { background: var(--text); color: var(--bg); }
+  .after-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: a; }
+  .after-steps li { counter-increment: a; display: none; animation: stepIn .5s var(--ease) both; }
+  .after-steps[data-os="mac"] li[data-os="mac"], .after-steps[data-os="win"] li[data-os="win"] { display: block; }
+  .after-steps li:nth-child(3n+2) { animation-delay: .06s; } .after-steps li:nth-child(3n) { animation-delay: .12s; }
+  @keyframes stepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .after-steps li::before { content: counter(a); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); font: 500 12px "Geist Mono", monospace; color: var(--mint); margin-bottom: 12px; }
+  .after-steps b { display: block; font-weight: 500; margin-bottom: 4px; }
+  .after-steps span { color: var(--muted); font-size: 14px; }
+  .reqs { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  @media (max-width: 860px) { .dl-grid, .after-steps { grid-template-columns: 1fr; } }
+
+  /* ---------- cursor effects: tilt + glow ---------- */
+  .tilt-scene { perspective: 1100px; }
+  [data-tilt] { transform-style: preserve-3d; will-change: rotate; }
+  .tglow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .35s ease;
+           background: radial-gradient(340px circle at var(--gx, 50%) var(--gy, 50%), rgba(139,240,200,.13), rgba(160,140,255,.05) 45%, transparent 72%); }
+  .tglow.on { opacity: 1; }
+  .glow-host { position: relative; overflow: hidden; }
+  .glowpad { padding: 18px 20px; margin: -18px -20px; border-radius: 16px; }
+
+  /* ---------- APPS DEMO (compact) ---------- */
+  :root { --warn: #FF8A6B; }
+  .demo { display: grid; grid-template-columns: 1fr auto; gap: 72px; align-items: center; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 30px; }
+  .tab { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 500 14px "Geist", sans-serif;
+         padding: 9px 16px; border-radius: 999px; cursor: pointer; transition: color .3s, border-color .3s, background .3s; }
+  .tab:hover { color: var(--text); border-color: #3A3A44; }
+  .tab[aria-selected="true"] { color: #062018; background: var(--mint); border-color: var(--mint); }
+  .tab .flag { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); margin-left: 8px; vertical-align: 2px; }
+  .demo-copy { min-height: 150px; transition: opacity .4s var(--ease), transform .5s var(--ease); }
+  .demo-copy.swap { opacity: 0; transform: translateY(10px); }
+  .demo-copy h3 { font: 600 26px/1.1 "Geist", sans-serif; letter-spacing: -.035em; margin: 0 0 10px; }
+  .demo-copy p { color: var(--muted); margin: 0 0 16px; font-size: 16px; max-width: 30em; }
+  .verdict { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); }
+  .verdict i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
+  .verdict.bad { border-color: rgba(255,138,107,.4); color: var(--warn); } .verdict.bad i { background: var(--warn); }
+  .alsowith { margin-top: 30px; font-size: 14px; color: var(--muted); }
+  .alsowith b { color: var(--text); font-weight: 500; }
+
+  .phone { width: 270px; height: 558px; border-radius: 44px; padding: 9px; background: linear-gradient(145deg, #2A2A31, #141418);
+           box-shadow: 0 50px 90px -40px rgba(0,0,0,.9), 0 0 0 1px #33333B, 0 0 80px -20px rgba(139,240,200,.16); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #111; touch-action: pan-y; user-select: none; cursor: ew-resize; }
+  .screen-inner { position: absolute; left: 0; top: 0; width: 300px; height: 620px; transform: scale(.84); transform-origin: 0 0; }
+  .island { position: absolute; top: 9px; left: 50%; width: 84px; height: 24px; border-radius: 20px; background: #000; transform: translateX(-50%); z-index: 9; }
+  .layer { position: absolute; inset: 0; }
+  .layer.spoof { clip-path: inset(0 0 0 var(--cut, 50%)); }
+  .layer.real { z-index: 0; isolation: isolate; } .layer.spoof { z-index: 1; isolation: isolate; }
+  .statusbar { position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex; justify-content: space-between; align-items: center; padding: 4px 28px 0 30px; font: 600 14px "Geist", sans-serif; z-index: 5; color: #fff; }
+  .statusbar svg { width: 13px; height: 13px; }
+  .tag { position: absolute; top: 58px; z-index: 6; font: 500 11px "Geist Mono", monospace; padding: 4px 9px; border-radius: 999px; }
+  .layer.real .tag { left: 14px; background: rgba(160,140,255,.28); color: #E4DDFF; }
+  .layer.spoof .tag { right: 14px; background: rgba(139,240,200,.24); color: #D6FFF0; }
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 0; z-index: 8; }
+  .handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: rgba(255,255,255,.9); box-shadow: 0 0 14px rgba(139,240,200,.7); }
+  .knob { position: absolute; top: 50%; left: -20px; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; background: #fff; color: #09090B;
+          display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+  .knob svg { width: 20px; height: 20px; }
+  .ui-search { position: absolute; top: 82px; left: 14px; right: 14px; z-index: 4; background: rgba(28,28,32,.88); border-radius: 12px; padding: 10px 14px; font-size: 13px; color: #A8A8B3; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: rgba(22,22,26,.95); border-radius: 22px 22px 0 0; padding: 10px 18px 26px; color: #fff; }
+  .sheet::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 4px; background: #48484F; margin: 0 auto 12px; }
+  .sheet h4 { margin: 0 0 10px; font: 600 18px "Geist", sans-serif; }
+  .row { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.07); }
+  .row:first-of-type { border-top: 0; }
+  .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 600 13px "Geist", sans-serif; color: #09090B; flex: none; }
+  .row b { display: block; font-weight: 500; font-size: 14px; } .row small { color: #9A9AA5; font-size: 12px; } .row .t { margin-left: auto; color: #9A9AA5; font-size: 12px; }
+  .mk { position: absolute; z-index: 3; transform: translate(-50%, -50%); }
+  .bubble { position: relative; width: 50px; height: 50px; border-radius: 50%; border: 3px solid #fff; display: grid; place-items: center; font: 600 15px "Geist", sans-serif; color: #09090B; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .bubble.tail::after { content: ""; position: absolute; left: 50%; bottom: -15px; border: 7px solid transparent; border-top-color: #fff; transform: translateX(-50%); }
+  .bluedot { width: 18px; height: 18px; border-radius: 50%; background: #4C8DFF; border: 3px solid #fff; box-shadow: 0 0 0 26px rgba(76,141,255,.18); }
+  .ringp { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; border: 2px solid currentColor; animation: ringp 2.2s var(--ease) infinite; }
+  @keyframes ringp { from { transform: scale(1); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
+  .place { position: absolute; z-index: 2; font: 600 12px "Geist", sans-serif; color: rgba(255,255,255,.55); }
+  .pill { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 4; white-space: nowrap; background: rgba(22,22,26,.92); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 999px; }
+  .alert { position: absolute; left: 14px; right: 14px; top: 92px; z-index: 6; background: rgba(40,16,12,.94); border: 1px solid rgba(255,138,107,.5); color: #FFD7CC; border-radius: 14px; padding: 12px 14px; font-size: 12.5px; line-height: 1.4; animation: alertIn .6s var(--ease) .3s both; }
+  .loc { position: absolute; top: 132px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; font: 600 12px "Geist", sans-serif; color: #fff;
+         background: rgba(15,15,18,.88); border: 1px solid rgba(255,255,255,.12); padding: 6px 10px; border-radius: 999px; max-width: 128px; white-space: nowrap; }
+  .loc i { width: 7px; height: 7px; border-radius: 50%; background: #A08CFF; flex: none; }
+  .loc.l { left: 12px; } .loc.r { right: 12px; } .loc.r i { background: var(--mint); }
+  .row .t.v { color: var(--mint); font-weight: 500; font-size: 12.5px; text-align: right; }
+  .pill.l { left: 14px; transform: none; } .pill.r { left: auto; right: 14px; transform: none; }
+  .pill.l, .pill.r { font-size: 12px; padding: 9px 13px; }
+  .alert.r { left: 158px; right: 12px; top: 176px; }
+  .alert b { display: block; color: var(--warn); font-size: 13.5px; margin-bottom: 2px; }
+  @keyframes alertIn { from { transform: translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* ---------- TRAVEL ---------- */
+  .travel { display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: center; }
+  .travel ul { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+  .travel li { display: flex; gap: 12px; color: var(--muted); font-size: 15px; }
+  .travel li b { color: var(--text); font-weight: 500; }
+  .travel li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); flex: none; margin-top: 9px; }
+  .route-card { background: var(--raise); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .route-map { position: relative; aspect-ratio: 16 / 10; background: #0D0D11; }
+  .route-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .route-ctrl { padding: 18px; display: grid; gap: 16px; border-top: 1px solid var(--line); }
+  .modes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .speed { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
+  .speed input { flex: 1; accent-color: var(--mint); }
+  .speed output { color: var(--mint); min-width: 72px; text-align: right; }
+  .route-read { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .route-read b { color: var(--text); font-weight: 500; }
+
+  footer .credit { font-size: 12px; color: var(--muted); text-align: right; line-height: 1.9; }
+  @media (max-width: 760px) { footer .credit { text-align: left; } }
+  footer .credit a { color: var(--text); border-bottom: 1px solid var(--line); transition: border-color .2s; }
+  footer .credit a:hover { border-color: var(--mint); }
+
+  @media (max-width: 920px) {
+    .demo, .travel { grid-template-columns: 1fr; gap: 44px; }
+    .demo .phone { margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- reusable logo -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="pin" d="M12 2.5c-4.4 0-8 3.4-8 7.8C4 16 12 23 12 23s8-7 8-12.7c0-4.4-3.6-7.8-8-7.8z"/>
+  </defs>
+</svg>
+
+<div id="intro" aria-hidden="true">
+  <div class="intro-inner">
+    <svg class="logo-mark" viewBox="0 0 30 26">
+      <g class="ghost-g"><use href="#pin" class="ghost"/></g>
+      <g class="real-g"><use href="#pin" class="real"/><circle cx="12" cy="10.3" r="3" class="hole"/></g>
+    </svg>
+    <div class="intro-word" id="introWord"></div>
+  </div>
+  <div class="intro-coords mono" id="introCoords">00.0000° N  000.0000° E</div>
+  <div class="intro-bar"></div>
+</div>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg class="logo-mark" viewBox="0 0 30 26" aria-hidden="true"><g transform="translate(9,-5)"><use href="#pin" class="ghost"/></g><use href="#pin" class="real"/><circle cx="12" cy="10.3" r="3" class="hole"/></svg>
+      <span>spoof<b>me</b></span>
+    </a>
+    <div class="links"><a href="#journey">How it feels</a><a href="#apps">Apps</a><a href="#travel">Travel</a><a href="#setup">Setup</a><a href="#uses">Uses</a><a href="#pricing">Pricing</a><a href="#faq">Help</a></div>
+    <a class="nav-cta" href="#download">Download</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker fade"><span class="dot"></span>Location changer for iPhone</p>
+      <h1><span class="line"><span>Be anywhere.<span class="emo" aria-hidden="true">👀</span></span></span></h1>
+      <p class="rotator fade d1" aria-live="polite"><span class="rot-word" id="rot"><b>Girlfriend</b> checking Find My?</span></p>
+      <div class="cta-row fade d2">
+        <a class="btn primary dl-mac" href="#download" data-magnet>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.5-1-2.5-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>Download for Mac</a>
+        <a class="btn primary dl-win" href="#download" data-magnet>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>Download for Windows</a>
+      </div>
+      <p class="fine fade d3">Free for 24 hours, no credit card needed. Then <span data-price="month">$9</span>/month. Works with iOS 15 and later. <a href="#download" style="text-decoration:underline">Intel Mac?</a></p>
+    </div>
+    <div class="tilt" id="tilt">
+    <div class="app fade d4" aria-hidden="true">
+      <div class="glare" id="glare"></div>
+      <div class="app-bar"><i></i><i></i><i></i><span>SpoofMe</span></div>
+      <div class="app-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="typed" id="typed"></span><span class="caret"></span></div>
+      <div class="app-map"><canvas id="mini"></canvas><div class="app-pin" id="miniPin"></div></div>
+      <div class="app-foot">
+        <span class="st"><i></i><span class="coords mono" id="miniCoords">Using real location</span></span>
+        <span class="app-set" id="miniSet">Set location</span>
+      </div>
+    </div>
+    </div>
+  </div>
+</header>
+
+<section id="journey">
+  <div class="sticky">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div class="wrap captions" style="height:0">
+      <div class="cap on"><span class="step mono">01 / 04</span><h2>The whole map is yours.</h2><p>Search a city or click anywhere. SpoofMe sends it straight to your iPhone.</p></div>
+      <div class="cap"><span class="step mono">02 / 04</span><h2>New York, from your couch.</h2><p>Maps, the weather and every other app now see you there.</p></div>
+      <div class="cap"><span class="step mono">03 / 04</span><h2>Chandigarh, a click later.</h2><p>Move as often as you like. The new place takes over in seconds.</p></div>
+      <div class="cap"><span class="step mono">04 / 04</span><h2>Home again in one tap.</h2><p>Choose Use real location, or just restart your iPhone.</p></div>
+    </div>
+    <div class="progress" aria-hidden="true"><div><span></span></div><div><span></span></div><div><span></span></div><div><span></span></div></div>
+  </div>
+</section>
+
+<section class="block" id="apps">
+  <div class="wrap demo" data-scene>
+    <div>
+      <h2 class="reveal">Works in the apps you already use.</h2>
+      <p class="sub reveal" style="--d:.08s;margin-bottom:36px">SpoofMe changes the location iOS itself reports, so apps don't need to support it. Drag across the phone to compare.</p>
+      <div class="tabs reveal" style="--d:.14s" role="tablist" aria-label="Apps" id="tabs"></div>
+      <div class="demo-copy reveal" style="--d:.2s" id="demoCopy"></div>
+      <p class="alsowith reveal" style="--d:.26s">Also <b>Apple Maps, WhatsApp live location, Instagram, Uber</b> and any app that asks iOS where you are.</p>
+    </div>
+    <div class="phone reveal" style="--d:.1s" data-tilt="6" data-noglow>
+      <div class="screen" id="screen">
+        <div class="island"></div>
+        <div class="screen-inner"><div class="layer real" id="realL"></div><div class="layer spoof" id="spoofL"></div></div>
+        <div class="handle"><div class="knob" role="slider" tabindex="0" aria-label="Compare real and SpoofMe location" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" id="knob">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="travel" style="padding-top:40px">
+  <div class="wrap travel" data-scene>
+    <div>
+      <h2 class="reveal">Don't just teleport. Travel.</h2>
+      <p class="sub reveal" style="--d:.08s;margin-bottom:0">Set a start and an end, choose how fast, and your iPhone moves there along the route. Every app sees you make the trip, not jump.</p>
+      <ul>
+        <li class="reveal" style="--d:.12s"><span><b>Any speed you like.</b> Walk, cycle, drive, or set your own pace.</span></li>
+        <li class="reveal" style="--d:.18s"><span><b>Stops along the way.</b> Add places in between, in the order you want.</span></li>
+        <li class="reveal" style="--d:.24s"><span><b>Pause or reroute.</b> Stop mid-trip or pick a new destination anytime.</span></li>
+      </ul>
+    </div>
+    <div class="route-card reveal" style="--d:.1s" data-tilt="5">
+      <div class="route-map">
+        <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="routeSvg">
+          <g stroke="#1C1C22" stroke-width="2">
+            <path d="M0 60H640M0 140H640M0 220H640M0 300H640M0 370H640M80 0V400M180 0V400M290 0V400M400 0V400M500 0V400M590 0V400"/>
+          </g>
+          <rect x="190" y="150" width="90" height="60" rx="8" fill="#14211B"/>
+          <rect x="410" y="230" width="80" height="60" rx="8" fill="#14211B"/>
+          <path d="M-20 330 C 120 300, 220 380, 360 340 S 560 300, 660 330" stroke="#14202E" stroke-width="22" fill="none"/>
+          <path id="route" d="M80 300 L180 300 L180 220 L290 220 L290 140 L400 140 L400 220 L500 220 L500 140 L590 140 L590 60" fill="none" stroke="rgba(160,140,255,.4)" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>
+          <path id="routeDone" d="M80 300 L180 300 L180 220 L290 220 L290 140 L400 140 L400 220 L500 220 L500 140 L590 140 L590 60" fill="none" stroke="#8BF0C8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="400" cy="140" r="6" fill="#121216" stroke="#A08CFF" stroke-width="2"/>
+          <circle cx="80" cy="300" r="7" fill="#A08CFF"/>
+          <text x="92" y="326" fill="#8B8B96" font-family="Geist, sans-serif" font-size="13">Start</text>
+          <text x="410" y="128" fill="#8B8B96" font-family="Geist, sans-serif" font-size="12">Stop</text>
+          <circle cx="590" cy="60" r="7" fill="none" stroke="#8BF0C8" stroke-width="2"/>
+          <text x="548" y="42" fill="#8B8B96" font-family="Geist, sans-serif" font-size="13">Destination</text>
+          <g id="mover"><circle r="16" fill="rgba(139,240,200,.18)"/><circle r="7" fill="#8BF0C8" stroke="#fff" stroke-width="2.5"/></g>
+        </svg>
+      </div>
+      <div class="route-ctrl">
+        <div class="modes" role="group" aria-label="Travel mode" id="modes">
+          <button class="tab" data-kmh="5" aria-pressed="true">Walk</button>
+          <button class="tab" data-kmh="18" aria-pressed="false">Cycle</button>
+          <button class="tab" data-kmh="50" aria-pressed="false">Drive</button>
+          <button class="tab" data-kmh="custom" aria-pressed="false">Custom</button>
+        </div>
+        <label class="speed">Speed <input type="range" min="1" max="120" value="5" id="speedIn" aria-label="Custom speed in km/h"><output id="speedOut" class="mono">5 km/h</output></label>
+        <div class="route-read mono"><span>Trip <b>4.2 km</b></span><span>Arrives in <b id="eta">50 min</b></span><span id="prog">0%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="setup">
+  <div class="wrap">
+    <h2 class="reveal">Five minutes to set up. One click after that.</h2>
+    <p class="sub reveal" style="--d:.08s">You'll need your iPhone, a data cable and a Windows PC or Mac.</p>
+    <ol class="steps" data-scene>
+      <li class="reveal" data-tilt="8" style="--d:.05s"><h3>Install SpoofMe</h3><p>Download it and open it. On iOS 17 and later, run it as administrator.</p></li>
+      <li class="reveal" data-tilt="8" style="--d:.15s"><h3>Plug in your iPhone</h3><p>Unlock it and tap Trust when it asks about this computer.</p></li>
+      <li class="reveal" data-tilt="8" style="--d:.25s"><h3>Turn on Developer Mode</h3><p>Settings › Privacy &amp; Security › Developer Mode. Your iPhone restarts once.</p></li>
+      <li class="reveal" data-tilt="8" style="--d:.35s"><h3>Pick a place</h3><p>Search or click the map, then Set location. That's it.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="uses" style="padding-top:40px">
+  <div class="wrap">
+    <h2 class="reveal">What it's for.</h2>
+    <p class="sub reveal" style="--d:.08s">A developer feature Apple built into iOS, made simple enough for anyone.</p>
+    <div class="uses">
+      <div class="use reveal" data-glow style="--d:.05s"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><h3>Privacy</h3><p>Give location-hungry apps a place you choose instead of where you live.</p></div>
+      <div class="use reveal" data-glow style="--d:.12s"><svg viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></svg><h3>App testing</h3><p>Geofences, delivery zones and store finders, tested without leaving your desk.</p></div>
+      <div class="use reveal" data-glow style="--d:.19s"><svg viewBox="0 0 24 24"><path d="M2 16 22 9M6 14.5 4 8l3-1 4 5M10 20l3-7"/></svg><h3>Travel prep</h3><p>See local search results and what apps show people there before you land.</p></div>
+      <div class="use reveal" data-glow style="--d:.05s"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Demos</h3><p>Show a client how your app looks in another city, live on a real phone.</p></div>
+      <div class="use reveal" data-glow style="--d:.12s"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><h3>Region checks</h3><p>Check how prices, content and features change from country to country.</p></div>
+      <div class="use reveal" data-glow style="--d:.19s"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><h3>Research</h3><p>Study what apps do with location and how they treat a simulated one.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:40px">
+  <div class="wrap">
+    <h2 class="reveal">What it isn't.</h2>
+    <p class="sub reveal" style="--d:.08s">Worth knowing before you start.</p>
+    <div class="notlist">
+      <div class="reveal glowpad" data-glow style="--d:.05s"><h3>Not a VPN</h3><p>SpoofMe changes the GPS location your iPhone reports, not your internet address.</p></div>
+      <div class="reveal glowpad" data-glow style="--d:.12s"><h3>Not invisible</h3><p>iOS marks simulated locations. Pokémon GO, dating apps and some banking apps check for it and can ban accounts.</p></div>
+      <div class="reveal glowpad" data-glow style="--d:.05s"><h3>Not wireless</h3><p>Your iPhone stays connected to the computer, and SpoofMe stays open, to hold the location.</p></div>
+      <div class="reveal glowpad" data-glow style="--d:.12s"><h3>Not permanent</h3><p>Restarting your iPhone brings back your real location, on purpose.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="pricing" style="padding-top:40px">
+  <div class="wrap price-head">
+    <h2 class="reveal">Try it free. Keep it cheap.</h2>
+    <p class="sub reveal" style="--d:.08s">Every feature free for your first 24 hours, no credit card needed. After that, one simple subscription. Cancel anytime.</p>
+    <div class="billing reveal" style="--d:.12s" role="radiogroup" aria-label="Billing period">
+      <span class="bpill" aria-hidden="true"></span>
+      <button role="radio" aria-checked="true" data-plan="month">Monthly</button>
+      <button role="radio" aria-checked="false" data-plan="year">Yearly <span class="save" data-price="save">Save 54%</span></button>
+    </div>
+    <div class="price-wrap" data-scene>
+      <article class="price-card reveal" style="--d:.16s" data-tilt="4" data-glow-host=".price-in">
+        <div class="price-in">
+          <span class="trial-tag"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>First 24 hours free · no card</span>
+          <div class="price-row"><span class="amount" id="amount">$9</span><span class="per" id="per">/ month</span></div>
+          <p class="per-month" id="perMonth">Billed monthly after your free day.</p>
+          <ul class="perks">
+            <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Set any location, anywhere in the world</li>
+            <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Travel mode with Point A to Point B and custom speed</li>
+            <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Works with Find My, Snapchat, Life360, Maps and more</li>
+            <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Mac and Windows, every update included</li>
+          </ul>
+          <a class="btn primary big" href="#download">Start your free 24 hours</a>
+          <p class="pay-note">No credit card to start. When your free day ends, SpoofMe asks you to subscribe.</p>
+          <div class="pay-methods" id="payMethods"><span class="upi">UPI</span><span>Credit &amp; debit cards</span><span>PayPal</span><span>Apple Pay</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="faq" style="padding-top:40px">
+  <div class="wrap faq">
+    <h2 class="reveal">Help.</h2>
+    <p class="sub reveal" style="--d:.08s">Quick answers to the usual questions.</p>
+    <details class="reveal"><summary>How much does SpoofMe cost? <span class="plus"></span></summary><div class="ans"><div><p>Your first 24 hours are free with every feature, and you don't need a credit card. After that it's <span data-price="month">$9</span> a month or <span data-price="year">$49.99</span> a year. Cancel anytime.</p></div></div></details>
+    <details class="reveal"><summary>What happens when my free 24 hours end? <span class="plus"></span></summary><div class="ans"><div><p>SpoofMe asks you to subscribe before you set a new location. Nothing is charged automatically, because we never asked for a card. You can pay with <span data-price="methods">credit or debit card, PayPal or Apple Pay</span>.</p></div></div></details>
+    <details class="reveal"><summary>Do I need to jailbreak? <span class="plus"></span></summary><div class="ans"><div><p>No. SpoofMe uses the location simulation Apple ships inside iOS for app developers.</p></div></div></details>
+    <details class="reveal"><summary>SpoofMe can't find my iPhone. <span class="plus"></span></summary><div class="ans"><div><p>Unlock it, use a data cable rather than a charge-only one, and tap Trust. On Windows, install Apple Devices from the Microsoft Store so the iPhone driver is present.</p></div></div></details>
+    <details class="reveal"><summary>I can't find Developer Mode in Settings. <span class="plus"></span></summary><div class="ans"><div><p>Plug your iPhone in with SpoofMe open and click "Don't see it? Show it" in the setup checklist. The option then appears under Privacy &amp; Security.</p></div></div></details>
+    <details class="reveal"><summary>My computer says the app is from an unknown developer. <span class="plus"></span></summary><div class="ans"><div><p>On Mac, open System Settings › Privacy &amp; Security, scroll down and click Open Anyway. On Windows, choose More info › Run anyway. You only need to do this once.</p></div></div></details>
+    <details class="reveal"><summary>How do I turn Developer Mode off afterwards? <span class="plus"></span></summary><div class="ans"><div><p>Settings › Privacy &amp; Security › Developer Mode › off. Your iPhone restarts and everything is back to normal.</p></div></div></details>
+  </div>
+</section>
+
+<section class="dl" id="download">
+  <div class="wrap">
+    <div class="dl-head">
+      <svg class="logo-mark reveal" viewBox="0 0 30 26" aria-hidden="true"><g class="ghost-g"><use href="#pin" class="ghost"/></g><use href="#pin" class="real"/><circle cx="12" cy="10.3" r="3" class="hole"/></svg>
+      <h2 class="reveal" style="--d:.06s">Where to next?</h2>
+      <p class="sub reveal" style="--d:.12s">Free for your first 24 hours, no credit card needed. About five minutes to set up, then one click to go anywhere.</p>
+    </div>
+
+    <div class="dl-grid" data-scene>
+      <article class="dl-card rec reveal" style="--d:.1s" id="macCard" data-tilt="6" data-glow-host=".dl-card-in">
+        <div class="dl-card-in">
+          <div class="dl-top">
+            <svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.5-1-2.5-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>
+          </div>
+          <h3>SpoofMe for Mac</h3>
+          <p class="dl-desc">For MacBook, iMac and Mac mini. Asks for your password once, then just works.</p>
+          <div class="chip-row" role="radiogroup" aria-label="Mac type">
+            <button class="chip" role="radio" aria-checked="true" data-arch="AppleSilicon">Apple Silicon <span>M1 and newer</span></button>
+            <button class="chip" role="radio" aria-checked="false" data-arch="Intel">Intel</button>
+          </div>
+          <a class="btn primary big" id="macBtn" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Download for Mac
+          </a>
+          <p class="dl-meta mono" id="macMeta">macOS 12 or later</p>
+          <p class="dl-help">Not sure which Mac you have? Apple menu › About This Mac. If it says <b>Chip: Apple M…</b>, choose Apple Silicon.</p>
+        </div>
+      </article>
+
+      <article class="dl-card rec reveal" style="--d:.18s" id="winCard" data-tilt="6" data-glow-host=".dl-card-in">
+        <div class="dl-card-in">
+          <div class="dl-top">
+            <svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+          </div>
+          <h3>SpoofMe for Windows</h3>
+          <p class="dl-desc">For any Windows 10 or 11 PC or laptop. One installer, then just plug in and go.</p>
+          <div class="chip-row" aria-hidden="true"><span class="chip on">64-bit <span>Windows 10 and 11</span></span></div>
+          <a class="btn primary big" id="winBtn" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Download for Windows
+          </a>
+          <p class="dl-meta mono" id="winMeta">Windows 10 or 11, 64-bit</p>
+          <p class="dl-help">Needs the iPhone driver: get <b>Apple Devices</b> free from the Microsoft Store, or have iTunes installed.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="after reveal" style="--d:.1s" data-glow>
+      <div class="after-head">
+        <h3>After you download</h3>
+        <div class="mini-seg" role="tablist" aria-label="Your computer">
+          <button role="tab" aria-selected="true" data-os="mac">Mac</button>
+          <button role="tab" aria-selected="false" data-os="win">Windows</button>
+        </div>
+      </div>
+      <ol class="after-steps" data-os="mac">
+        <li data-os="mac"><b>Install</b><span>Open the downloaded file and drag SpoofMe into Applications.</span></li>
+        <li data-os="mac"><b>Open it the first time</b><span>If macOS says it can't check the app, go to System Settings › Privacy &amp; Security, scroll down and click Open Anyway.</span></li>
+        <li data-os="mac"><b>Plug in your iPhone</b><span>The app walks you through Trust and Developer Mode, then you pick a place.</span></li>
+        <li data-os="win"><b>Install</b><span>Run SpoofMe-Windows-Setup. If Windows warns you, click More info › Run anyway.</span></li>
+        <li data-os="win"><b>Get the iPhone driver</b><span>Install Apple Devices from the Microsoft Store if you don't have iTunes.</span></li>
+        <li data-os="win"><b>Plug in your iPhone</b><span>Open SpoofMe and follow the checklist for Trust and Developer Mode.</span></li>
+      </ol>
+      <p class="reqs">You'll need: an iPhone on iOS 15 or later, a data cable, and an internet connection.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span class="brand" style="font-size:15px"><span>spoof<b>me</b></span></span><span>Not affiliated with Apple, Snap, Life360, Google or Niantic. iPhone and Find My are trademarks of Apple Inc. App screens shown are our own illustrations.</span><span class="credit"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds</a><br>Need help? <a href="mailto:support@spoofme.net">support@spoofme.net</a><br>Built by Adi · <a href="https://instagram.com/nutellawoffle" target="_blank" rel="noopener">@nutellawoffle</a> on Instagram</span></div>
+</footer>
+
+<script>
+/* ---------- pricing: India sees rupees, everyone else US dollars ---------- */
+(() => {
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+  const india = /^Asia\/(Kolkata|Calcutta)$/.test(tz) || /-IN$/i.test(navigator.language || "");
+  const P = india
+    ? { month: "₹499", year: "₹3,499", perYearMonth: "About ₹292 a month, billed yearly.", save: "Save 42%",
+        methods: "UPI, credit or debit card, PayPal or Apple Pay" }
+    : { month: "$9", year: "$49.99", perYearMonth: "About $4.17 a month, billed yearly.", save: "Save 54%",
+        methods: "credit or debit card, PayPal or Apple Pay" };
+  document.querySelectorAll("[data-price]").forEach(el => { if (P[el.dataset.price]) el.textContent = P[el.dataset.price]; });
+  if (!india) { const u = document.querySelector("#payMethods .upi"); if (u) u.remove(); }
+
+  const amount = document.getElementById("amount"), per = document.getElementById("per"), note = document.getElementById("perMonth");
+  const group = document.querySelector(".billing"), pill = group.querySelector(".bpill");
+  const buttons = [...group.querySelectorAll("button")];
+  const place = btn => { pill.style.width = btn.offsetWidth + "px"; pill.style.transform = `translateX(${btn.offsetLeft - 4}px)`; };
+  const show = plan => {
+    buttons.forEach(b => b.setAttribute("aria-checked", b.dataset.plan === plan));
+    place(buttons.find(b => b.dataset.plan === plan));
+    amount.classList.add("swap");
+    setTimeout(() => {
+      amount.textContent = P[plan];
+      per.textContent = plan === "year" ? "/ year" : "/ month";
+      note.textContent = plan === "year" ? P.perYearMonth : "Billed monthly after your free day.";
+      amount.classList.remove("swap");
+    }, 180);
+  };
+  buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.plan)));
+  amount.textContent = P.month;
+  requestAnimationFrame(() => place(buttons[0]));
+  addEventListener("resize", () => place(buttons.find(b => b.getAttribute("aria-checked") === "true")));
+  document.fonts && document.fonts.ready.then(() => place(buttons.find(b => b.getAttribute("aria-checked") === "true")));
+})();
+
+/* ---------- tilt + glow on cards (data-tilt="max degrees", data-glow) ---------- */
+(() => {
+  if (!matchMedia("(pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("[data-scene]").forEach(el => el.classList.add("tilt-scene"));
+  document.querySelectorAll("[data-tilt], [data-glow]").forEach(el => {
+    const max = parseFloat(el.dataset.tilt || 0);
+    let glow = null;
+    if (!("noglow" in el.dataset)) {
+      const host = el.dataset.glowHost ? el.querySelector(el.dataset.glowHost) : el;
+      host.classList.add("glow-host");
+      glow = document.createElement("span"); glow.className = "tglow"; host.appendChild(glow);
+    }
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, pressed = false;
+    function loop() {
+      x += (tx - x) * 0.12; y += (ty - y) * 0.12;
+      const ang = Math.hypot(x, y);
+      el.style.rotate = ang < 0.02 ? "none" : `${(y / ang).toFixed(3)} ${(x / ang).toFixed(3)} 0 ${ang.toFixed(2)}deg`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.01 ? requestAnimationFrame(loop) : 0;
+    }
+    const kick = () => { if (max && !raf) raf = requestAnimationFrame(loop); };
+    el.addEventListener("pointermove", e => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      if (glow) { glow.style.setProperty("--gx", px * 100 + "%"); glow.style.setProperty("--gy", py * 100 + "%"); glow.classList.add("on"); }
+      if (!pressed) { tx = (px - .5) * 2 * max; ty = -(py - .5) * 2 * max; kick(); }
+    });
+    el.addEventListener("pointerdown", () => { pressed = true; tx = ty = 0; kick(); });   // stay flat while dragging
+    el.addEventListener("pointerup", () => { pressed = false; });
+    el.addEventListener("pointerleave", () => { pressed = false; tx = ty = 0; if (glow) glow.classList.remove("on"); kick(); });
+  });
+})();
+
+/* ---------- magnetic download buttons ---------- */
+(() => {
+  if (!matchMedia("(pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("[data-magnet]").forEach(btn => {
+    const inner = document.createElement("span"); inner.className = "mag-in";
+    while (btn.firstChild) inner.appendChild(btn.firstChild);
+    btn.appendChild(inner);
+    const pull = 0.22, reach = 0, maxX = 6, maxY = 4;    // gentle pull, only while the cursor is on this button
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const loop = () => {
+      x += (tx - x) * 0.16; y += (ty - y) * 0.16;
+      btn.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      inner.style.translate = `${(x * 0.45).toFixed(2)}px ${(y * 0.45).toFixed(2)}px`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.05 ? requestAnimationFrame(loop) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    addEventListener("pointermove", e => {
+      const r = btn.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dx = e.clientX - cx, dy = e.clientY - cy;
+      const near = Math.abs(dx) < r.width / 2 + reach && Math.abs(dy) < r.height / 2 + reach;
+      if (near) {
+        tx = Math.max(-maxX, Math.min(maxX, dx * pull)); ty = Math.max(-maxY, Math.min(maxY, dy * pull));
+        btn.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        btn.style.setProperty("--my", (e.clientY - r.top) + "px");
+      } else { tx = ty = 0; }
+      btn.classList.toggle("mag-on", e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
+      kick();
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => { tx = ty = 0; btn.classList.remove("mag-on"); kick(); });
+  });
+})();
+
+/* ---------- the hero app tilts toward the cursor ---------- */
+(() => {
+  const tilt = document.getElementById("tilt"), glare = document.getElementById("glare"), hero = document.querySelector(".hero");
+  if (!tilt || !matchMedia("(pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const MAX = 9;                       // degrees
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  function loop() {
+    x += (tx - x) * 0.09; y += (ty - y) * 0.09;
+    tilt.style.setProperty("--rx", y.toFixed(2) + "deg");
+    tilt.style.setProperty("--ry", x.toFixed(2) + "deg");
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.01 ? requestAnimationFrame(loop) : 0;
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  hero.addEventListener("pointermove", e => {
+    const r = tilt.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    tx = Math.max(-1, Math.min(1, dx)) * MAX;
+    ty = Math.max(-1, Math.min(1, -dy)) * MAX;
+    glare.style.setProperty("--gx", ((e.clientX - r.left) / r.width * 100) + "%");
+    glare.style.setProperty("--gy", ((e.clientY - r.top) / r.height * 100) + "%");
+    glare.style.setProperty("--glare", Math.abs(dx) < 1.6 && Math.abs(dy) < 1.6 ? 1 : 0);
+    kick();
+  });
+  hero.addEventListener("pointerleave", () => { tx = ty = 0; glare.style.setProperty("--glare", 0); kick(); });
+})();
+
+/* ---------- rotating lines under "Be anywhere." (edit freely: the part in ** is highlighted) ---------- */
+(() => {
+  const lines = [
+    "**Girlfriend** checking Find My?",
+    "**Party** tonight? Snap Map says home.",
+    "**Ex** still watching your Snap Map?",
+    "**Group chat** asking where you are?",
+    "**Need a break?** Go quiet on the map.",
+    "**Being watched?** Show them somewhere else.",
+    "Keep your **home address** to yourself.",
+  ];
+  const el = document.getElementById("rot");
+  const html = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  let i = 0;
+  el.innerHTML = html(lines[0]);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => { i = (i + 1) % lines.length; el.innerHTML = html(lines[i]); }, 3000);
+    return;
+  }
+  setInterval(() => {
+    el.classList.add("out");
+    setTimeout(() => {
+      i = (i + 1) % lines.length;
+      el.innerHTML = html(lines[i]);
+      el.classList.remove("out"); el.classList.add("in");
+      void el.offsetWidth;            // restart the transition from below
+      el.classList.remove("in");
+    }, 450);
+  }, 3000);
+})();
+
+/* ---------- downloads ----------
+   The one line to edit: your GitHub username and repository name. */
+const SPOOFME_REPO = "nutellawoffle/spoof-me";
+
+(() => {
+  const base = `https://github.com/${SPOOFME_REPO}/releases/latest/download/`;
+  const files = { AppleSilicon: "SpoofMe-macOS-AppleSilicon.dmg", Intel: "SpoofMe-macOS-Intel.dmg", win: "SpoofMe-Windows-Setup.exe" };
+  const $ = id => document.getElementById(id);
+  let arch = "AppleSilicon", release = null;
+
+  const mb = n => (n / 1048576).toFixed(0) + " MB";
+  function meta(name, fallback) {
+    const a = release && release.assets.find(x => x.name === name);
+    return a ? `${release.tag_name} · ${mb(a.size)} · ${fallback}` : fallback;
+  }
+  const has = name => !release || release.assets.some(x => x.name === name);
+  // Intel Mac apps also run on Apple Silicon (through Rosetta), so fall back to it if needed.
+  const macFile = a => (a === "AppleSilicon" && !has(files.AppleSilicon) && has(files.Intel)) ? files.Intel : files[a];
+  function render() {
+    $("macBtn").href = base + macFile(arch);
+    $("winBtn").href = base + files.win;
+    document.querySelectorAll(".dl-mac").forEach(a => a.href = base + macFile("AppleSilicon"));
+    document.querySelectorAll(".dl-win").forEach(a => a.href = base + files.win);
+    $("macMeta").textContent = meta(macFile(arch),arch === "Intel" ? "Intel Macs · macOS 12 or later" : "M1 and newer · macOS 12 or later");
+    $("winMeta").textContent = meta(files.win, "Windows 10 or 11, 64-bit");
+  }
+  document.querySelectorAll("[data-arch]").forEach(b => b.addEventListener("click", () => {
+    arch = b.dataset.arch;
+    document.querySelectorAll("[data-arch]").forEach(x => x.setAttribute("aria-checked", x === b));
+    render();
+  }));
+  // Show the Windows steps when someone picks Windows.
+  const steps = document.querySelector(".after-steps");
+  function showOS(os) {
+    steps.dataset.os = os;
+    document.querySelectorAll(".mini-seg button").forEach(b => b.setAttribute("aria-selected", b.dataset.os === os));
+  }
+  document.querySelectorAll(".mini-seg button").forEach(b => b.addEventListener("click", () => showOS(b.dataset.os)));
+  $("winBtn").addEventListener("click", () => showOS("win"));
+  $("macBtn").addEventListener("click", () => showOS("mac"));
+
+  render();
+  // Live version and size from the latest GitHub release.
+  if (!SPOOFME_REPO.startsWith("YOUR-")) {
+    fetch(`https://api.github.com/repos/${SPOOFME_REPO}/releases/latest`)
+      .then(r => r.ok ? r.json() : null).then(j => { if (j && j.assets) { release = j; render(); } }).catch(() => {});
+  }
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  const fmt = (lat, lon) => `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? "N" : "S"}  ${Math.abs(lon).toFixed(4)}° ${lon >= 0 ? "E" : "W"}`;
+  const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  /* ---------- intro ---------- */
+  const word = "spoof me";
+  $("introWord").innerHTML = [...word].map((c, i) =>
+    c === " " ? '<span class="gap"></span>' :
+    `<span class="${i > 5 ? "me" : ""}" style="animation-delay:${.35 + i * .06}s">${c}</span>`).join("")
+    + `<span class="gap"></span><span class="emo" style="animation-delay:${.35 + word.length * .06 + .08}s, 1.5s">🤫</span>`;
+
+  let introDone = false;
+  function endIntro() {
+    if (introDone) return; introDone = true;
+    $("intro").classList.add("done");
+    document.body.classList.add("ready");
+    setTimeout(() => $("intro").remove(), 1100);
+    startMini();
+  }
+  if (reduce) endIntro();
+  else {
+    // coordinates scramble while the logo lands
+    const target = [37.7749, -122.4194]; const t0 = performance.now();
+    (function scramble(now) {
+      if (introDone) return;
+      const k = Math.min(1, (now - t0) / 1800);
+      $("introCoords").textContent = k < 1 ? fmt(Math.random() * 90 * (1 - k) + target[0] * k, (Math.random() * 360 - 180) * (1 - k) + target[1] * k) : fmt(...target);
+      requestAnimationFrame(scramble);
+    })(t0);
+    setTimeout(endIntro, 2700);
+    $("intro").addEventListener("click", endIntro);
+  }
+
+  /* ---------- nav ---------- */
+  addEventListener("scroll", () => $("nav").classList.toggle("scrolled", scrollY > 30), { passive: true });
+
+  /* ---------- reveals ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15, rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  /* ---------- world data ---------- */
+  const LAT_TOP = 78, LAT_BOT = -58;
+  let land = [];  // [lat, lon] of land dots
+  async function loadLand() {
+    try {
+      const topo = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json").then(r => r.json());
+      const feat = topojson.feature(topo, topo.objects.land);
+      const MW = 720, MH = 360;
+      const m = document.createElement("canvas"); m.width = MW; m.height = MH;
+      const c = m.getContext("2d");
+      const p = d3.geoEquirectangular().scale(MW / (2 * Math.PI)).translate([MW / 2, MH / 2]);
+      c.fillStyle = "#fff"; c.beginPath(); d3.geoPath(p, c)(feat); c.fill();
+      const px = c.getImageData(0, 0, MW, MH).data;
+      const step = 1.3;
+      for (let lat = LAT_TOP; lat > LAT_BOT; lat -= step)
+        for (let lon = -180; lon < 180; lon += step) {
+          const x = Math.floor((lon + 180) * 2), y = Math.floor((90 - lat) * 2);
+          if (px[(y * MW + x) * 4 + 3] > 0) land.push([lat, lon]);
+        }
+    } catch (e) { /* no map data: grid and pins still animate */ }
+  }
+
+  /* ---------- hero mini map ---------- */
+  const mini = $("mini"), mctx = mini.getContext("2d");
+  function drawMini() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = mini.clientWidth, h = mini.clientHeight;
+    mini.width = w * dpr; mini.height = h * dpr; mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    mctx.clearRect(0, 0, w, h);
+    mctx.fillStyle = "rgba(237,237,239,.22)";
+    for (const [lat, lon] of land) mctx.fillRect((lon + 180) / 360 * w, (LAT_TOP - lat) / (LAT_TOP - LAT_BOT) * h, 1.3, 1.3);
+  }
+  const miniCities = [["New York", 40.7128, -74.006], ["London", 51.5074, -0.1278], ["Chandigarh", 30.7333, 76.7794], ["Dubai", 25.2048, 55.2708], ["Paris", 48.8566, 2.3522], ["Los Angeles", 34.0522, -118.2437]];
+  let miniStarted = false;
+  function startMini() {
+    if (miniStarted) return; miniStarted = true;
+    let i = 0;
+    const typeOut = (txt) => new Promise(res => {
+      const el = $("typed"); el.textContent = "";
+      if (reduce) { el.textContent = txt; return res(); }
+      let n = 0; const t = setInterval(() => { el.textContent = txt.slice(0, ++n); if (n >= txt.length) { clearInterval(t); res(); } }, 75);
+    });
+    async function cycle() {
+      const [name, lat, lon] = miniCities[i++ % miniCities.length];
+      await typeOut(name);
+      await new Promise(r => setTimeout(r, 450));
+      $("miniSet").classList.add("press"); setTimeout(() => $("miniSet").classList.remove("press"), 180);
+      $("miniPin").style.left = (lon + 180) / 360 * 100 + "%";
+      $("miniPin").style.top = (LAT_TOP - lat) / (LAT_TOP - LAT_BOT) * 100 + "%";
+      $("miniCoords").style.opacity = 0;
+      setTimeout(() => { $("miniCoords").textContent = fmt(lat, lon); $("miniCoords").style.opacity = 1; }, 700);
+      setTimeout(cycle, 3400);
+    }
+    setTimeout(cycle, 900);
+  }
+
+  /* ---------- scroll-driven world map ---------- */
+  const cv = $("world"), ctx = cv.getContext("2d");
+  const journey = $("journey"), caps = [...document.querySelectorAll(".cap")], bars = [...document.querySelectorAll(".progress span")];
+  const WORLD = { lat: 18, lon: 10, z: 1 };
+  const stops = [
+    { name: "New York", lat: 40.7128, lon: -74.006, z: 3.4 },
+    { name: "Chandigarh", lat: 30.7333, lon: 76.7794, z: 3.4 },
+  ];
+  let W, H, dpr, base, target = 0, prog = 0, visible = false;
+
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    base = Math.max(W / 360, H / (LAT_TOP - LAT_BOT)) * 1.05;
+    drawMini();
+  }
+  function readScroll() {
+    const r = journey.getBoundingClientRect();
+    target = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    visible = r.top < innerHeight && r.bottom > 0;
+  }
+  addEventListener("scroll", readScroll, { passive: true });
+  addEventListener("resize", () => { size(); readScroll(); });
+
+  // camera and pin for a given progress 0..1
+  function scene(p) {
+    const s = Math.min(3.999, p * 4), i = Math.floor(s), k = ease(s - i);
+    const [T, P] = stops;
+    if (i === 0) return { cam: { lat: lerp(WORLD.lat, T.lat, k), lon: lerp(WORLD.lon, T.lon, k), z: lerp(1, T.z, k) }, pin: k > .55 ? T : null, drop: Math.min(1, (k - .55) / .45), stage: 0 };
+    if (i === 1) return { cam: { lat: T.lat, lon: T.lon, z: T.z + Math.sin(k * Math.PI) * .25 }, pin: T, drop: 1, stage: 1 };
+    if (i === 2) return { cam: { lat: lerp(T.lat, P.lat, k), lon: lerp(T.lon, P.lon, k), z: lerp(T.z, P.z, k) - Math.sin(k * Math.PI) * 2.1 }, pin: P, from: T, travel: k, drop: 1, stage: 2 };
+    return { cam: { lat: lerp(P.lat, WORLD.lat, k), lon: lerp(P.lon, WORLD.lon, k), z: lerp(P.z, 1, k) }, pin: P, drop: 1 - Math.max(0, (k - .5) * 2), stage: 3 };
+  }
+
+  let lastStage = -1;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    prog += (target - prog) * (reduce ? 1 : .085);
+    if (!visible && Math.abs(target - prog) < .0005) return;
+
+    const sc = scene(prog), { cam } = sc, z = base * cam.z;
+    const P = (lat, lon) => [W * (W > 920 ? .6 : .5) + (lon - cam.lon) * z, H * .5 - (lat - cam.lat) * z];
+    ctx.clearRect(0, 0, W, H);
+
+    // graticule
+    ctx.strokeStyle = "rgba(255,255,255,.035)"; ctx.lineWidth = 1;
+    for (let lon = -180; lon <= 180; lon += 15) { const [x] = P(0, lon); if (x > -1 && x < W + 1) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } }
+    for (let lat = -60; lat <= 75; lat += 15) { const [, y] = P(lat, 0); if (y > -1 && y < H + 1) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
+
+    // land dots, brighter near the pin
+    const pinXY = sc.pin ? (sc.from ? null : P(sc.pin.lat, sc.pin.lon)) : null;
+    let hx, hy;
+    if (sc.from) { const a = P(sc.from.lat, sc.from.lon), b = P(sc.pin.lat, sc.pin.lon); [hx, hy] = arcPt(a, b, sc.travel); }
+    else if (pinXY) [hx, hy] = pinXY;
+    const r = Math.min(2.6, .9 + cam.z * .4), glowR = 220;
+    for (let j = 0; j < land.length; j++) {
+      const [x, y] = P(land[j][0], land[j][1]);
+      if (x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
+      let a = .2;
+      if (hx !== undefined) { const d = Math.hypot(x - hx, y - hy); if (d < glowR) a += (1 - d / glowR) * .55; }
+      ctx.fillStyle = a > .22 ? `rgba(139,240,200,${a})` : "rgba(237,237,239,.2)";
+      ctx.fillRect(x - r / 2, y - r / 2, r, r);
+    }
+
+    const pulse = reduce ? 0 : (now / 1800) % 1;
+    if (sc.from) {
+      const a = P(sc.from.lat, sc.from.lon), b = P(sc.pin.lat, sc.pin.lon);
+      ctx.setLineDash([4, 6]); ctx.strokeStyle = "rgba(160,140,255,.45)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); for (let s = 0; s <= 50; s++) { const [x, y] = arcPt(a, b, s / 50); s ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.setLineDash([]);
+      const g = ctx.createLinearGradient(a[0], a[1], hx, hy); g.addColorStop(0, "rgba(139,240,200,0)"); g.addColorStop(1, "rgba(139,240,200,1)");
+      ctx.strokeStyle = g; ctx.lineWidth = 2.2;
+      ctx.beginPath(); for (let s = 0; s <= 50; s++) { const [x, y] = arcPt(a, b, (s / 50) * sc.travel); s ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+      dot(a[0], a[1], "rgba(160,140,255,1)", 0, 1, sc.from.name, .6);
+      dot(hx, hy, "rgba(139,240,200,1)", 0, 1);
+      if (sc.travel > .96) dot(b[0], b[1], "rgba(139,240,200,1)", pulse, 1, sc.pin.name, 1);
+    } else if (sc.pin && sc.drop > 0) {
+      dot(pinXY[0], pinXY[1], "rgba(139,240,200,1)", pulse, sc.drop, sc.pin.name, sc.drop);
+    }
+
+    // captions + progress
+    if (sc.stage !== lastStage) { caps.forEach((c, n) => c.classList.toggle("on", n === sc.stage)); lastStage = sc.stage; }
+    bars.forEach((b, n) => b.style.transform = `scaleX(${Math.min(1, Math.max(0, prog * 4 - n))})`);
+  }
+
+  function arcPt(a, b, k) {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - Math.hypot(b[0] - a[0], b[1] - a[1]) * .3, u = 1 - k;
+    return [u * u * a[0] + 2 * u * k * mx + k * k * b[0], u * u * a[1] + 2 * u * k * my + k * k * b[1]];
+  }
+  function dot(x, y, color, pulse, appear, label, labelAlpha) {
+    const yOff = (1 - appear) * -30;
+    ctx.globalAlpha = appear;
+    if (pulse) for (let n = 0; n < 2; n++) {
+      const k = (pulse + n * .5) % 1;
+      ctx.strokeStyle = color.replace(",1)", `,${(1 - k) * .6})`); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, 7 + k * 42, 0, 7); ctx.stroke();
+    }
+    ctx.shadowColor = color; ctx.shadowBlur = 18; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y + yOff, 5, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    if (label) {
+      const cy = y + yOff; const lat = label === "New York" ? stops[0] : label === "Chandigarh" ? stops[1] : null;
+      ctx.globalAlpha = labelAlpha;
+      ctx.font = "500 15px Geist, sans-serif"; ctx.fillStyle = "#EDEDEF"; ctx.fillText(label, x + 16, cy - 8);
+      if (lat) { ctx.font = "12px 'Geist Mono', monospace"; ctx.fillStyle = "rgba(139,240,200,.85)"; ctx.fillText(fmt(lat.lat, lat.lon), x + 16, cy + 10); }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  size(); readScroll();
+  loadLand().then(() => { drawMini(); visible = true; });
+  requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* ---------- apps demo + travel ---------- */
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+
+  function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function streets(seed, p, angle) {
+    const r = rng(seed); let s = `<svg viewBox="0 0 300 620" width="300" height="620" style="position:absolute;inset:0"><rect width="300" height="620" fill="${p.bg}"/><g transform="rotate(${angle} 150 310)">`;
+    for (let i = 0; i < 7; i++) s += `<rect x="${r() * 380 - 60}" y="${r() * 760 - 70}" width="${40 + r() * 90}" height="${40 + r() * 110}" rx="10" fill="${p.park}"/>`;
+    const wy = 140 + r() * 360;
+    s += `<path d="M-100 ${wy} C 60 ${wy - 80}, 200 ${wy + 90}, 420 ${wy - 30}" stroke="${p.water}" stroke-width="${26 + r() * 20}" fill="none"/>`;
+    for (let x = -80; x < 400; x += 24 + r() * 26) s += `<line x1="${x}" y1="-120" x2="${x + r() * 40 - 20}" y2="760" stroke="${p.minor}" stroke-width="3"/>`;
+    for (let y = -100; y < 740; y += 26 + r() * 30) s += `<line x1="-120" y1="${y}" x2="420" y2="${y + r() * 40 - 20}" stroke="${p.minor}" stroke-width="3"/>`;
+    for (let i = 0; i < 3; i++) { const y = r() * 620; s += `<path d="M-120 ${y} L 420 ${y + r() * 240 - 120}" stroke="${p.major}" stroke-width="8"/>`; }
+    return s + "</g></svg>";
+  }
+  const dark = { bg: "#1A1C21", park: "#1F2B25", water: "#17283A", minor: "#262A31", major: "#3A3F48" };
+  const game = { bg: "#1E3A2C", park: "#24503A", water: "#1C4A5E", minor: "#2D5A43", major: "#4C8466" };
+  const snap = { bg: "#202733", park: "#24392F", water: "#1B3550", minor: "#2B3342", major: "#41506A" };
+  const ME = "#8BF0C8";
+  const bar = `<div class="statusbar"><span>9:41</span><svg viewBox="0 0 24 24" fill="#fff"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg></div>`;
+  const R = { place: "Home", area: "Your neighbourhood" }, S = { place: "New York", area: "Manhattan" };
+
+  // Each phone has two layers. Real details sit in the LEFT half and SpoofMe details in the RIGHT half,
+  // so with the handle in the middle you see both at once.
+  const loc = (s, text) => `<span class="loc ${s ? "r" : "l"}"><i></i>${text}</span>`;
+  const label = (s, text, top) => `<span class="place" style="${s ? "right:22px;text-align:right" : "left:22px"};top:${top}px">${text}</span>`;
+  const X = s => s ? 222 : 78;   // marker x: left half for real, right half for SpoofMe
+  const row = (s, av, color, name, realVal, spoofVal, time) => `<div class="row"><span class="av" style="background:${color}">${av}</span>
+      <div><b>${name}</b><small ${s ? 'style="visibility:hidden"' : ""}>${s ? "." : realVal}</small></div>
+      ${s ? `<span class="t v">${spoofVal}</span>` : `<span class="t">${time}</span>`}</div>`;
+
+  const apps = [
+    { name: "Find My", title: "Your friends see New York.", body: "Everyone you share with in Find My sees the place you set, live, on their own map.", ok: true,
+      draw: (L, s) => `${streets(s ? 41 : 7, dark, s ? 12 : -8)}${bar}${loc(s, s ? "New York" : "Home")}${label(s, L.area, 200)}
+        <div class="mk" style="left:${X(s)}px;top:270px;color:${ME}"><span class="ringp"></span><div class="bubble" style="background:${ME}">ME</div></div>
+        <div class="sheet"><h4>People</h4>${row(s, "ME", ME, "Me", "Home", "New York", "Now")}${row(s, "AR", "#C9B8FF", "Aria", "2 km away", "11,800 km away", "2 min")}</div>` },
+    { name: "Snapchat", title: "Your pin moves on the friend map.", body: "Friends who can see you on the map see your pin in the new city.", ok: true,
+      draw: (L, s) => `${streets(s ? 99 : 13, snap, s ? -15 : 20)}${bar}<div class="ui-search">Search the map</div>${loc(s, s ? "New York" : "Home")}${label(s, L.area, 250)}
+        <div class="mk" style="left:${X(s)}px;top:330px"><div class="bubble tail" style="background:#FFE27A;font-size:22px">🙂</div></div>
+        <div class="pill ${s ? "r" : "l"}">${s ? "Seen in New York" : "Seen at home"}</div>` },
+    { name: "Life360", title: "The circle sees where you choose.", body: "Your circle sees your marker at the place you picked, until you switch back.", ok: true,
+      draw: (L, s) => `${streets(s ? 57 : 23, dark, s ? 4 : 30)}${bar}${loc(s, s ? "New York" : "Home")}${label(s, L.area, 190)}
+        <div class="mk" style="left:${X(s)}px;top:260px;color:#A08CFF"><span class="ringp"></span><div class="bubble tail" style="background:${ME}">ME</div></div>
+        <div class="sheet"><h4>Circle</h4>${row(s, "ME", ME, "You", "At Home", "In New York", "Now")}${row(s, "SK", "#FFC88A", "Sam", "1 km away", "11,800 km away", "5 min")}</div>` },
+    { name: "Google Maps", title: "Maps puts you on new streets.", body: "Navigation and 'near me' search start from the place you set.", ok: true,
+      draw: (L, s) => `${streets(s ? 77 : 5, dark, s ? 0 : 15)}${bar}<div class="ui-search">Search here</div>${loc(s, s ? "New York" : "Home")}${label(s, L.area, 290)}
+        <div class="mk" style="left:${X(s)}px;top:360px"><div class="bluedot"></div></div>
+        <div class="sheet"><h4 ${s ? 'style="text-align:right"' : ""}>${s ? "In Manhattan" : "Your location"}</h4>
+        <div class="row" ${s ? 'style="justify-content:flex-end;text-align:right"' : ""}><div><b>${s ? "NYC cafés" : "Cafés near you"}</b><small>${s ? "12 nearby" : "4 nearby"}</small></div></div></div>` },
+    { name: "Pokémon GO", title: "It moves, but the game can tell.", body: "Your position changes in game, but Pokémon GO checks for simulated locations. Expect warnings and possible bans.", ok: false,
+      draw: (L, s) => `${streets(s ? 61 : 31, game, s ? 25 : -5)}${bar}${loc(s, s ? "New York" : "Home")}${label(s, L.area, 250)}
+        <div class="mk" style="left:${X(s)}px;top:400px"><div class="bubble" style="background:#FFE27A;width:42px;height:42px;font-size:12px">YOU</div></div>
+        ${s ? `<div class="alert r"><b>Simulation detected</b>Accounts may be restricted.</div>` : ""}` },
+  ];
+
+  const tabs = $("tabs"), copy = $("demoCopy"), screen = $("screen"), knob = $("knob");
+  tabs.innerHTML = apps.map((a, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-i="${i}">${a.name}${a.ok ? "" : '<span class="flag"></span>'}</button>`).join("");
+  let cur = -1, pos = 50, anim, swept = false;
+  const setPos = p => { pos = Math.max(0, Math.min(100, p)); screen.style.setProperty("--cut", pos + "%"); knob.setAttribute("aria-valuenow", Math.round(pos)); };
+  function sweep() {
+    cancelAnimationFrame(anim); if (reduce) return setPos(50);
+    const keys = [[0, pos], [.35, 82], [.75, 22], [1, 50]], t0 = performance.now();
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / 1900); let j = 0; while (j < 2 && k > keys[j + 1][0]) j++;
+      const [k0, v0] = keys[j], [k1, v1] = keys[j + 1]; setPos(v0 + (v1 - v0) * ease((k - k0) / (k1 - k0)));
+      if (k < 1) anim = requestAnimationFrame(step);
+    })(t0);
+  }
+  function show(i, animate = true) {
+    if (i === cur) return; const a = apps[i], firstRun = cur < 0; cur = i;
+    tabs.querySelectorAll(".tab").forEach((t, n) => t.setAttribute("aria-selected", n === i));
+    $("realL").innerHTML = a.draw(R, false) + '<span class="tag">Real</span>';
+    $("spoofL").innerHTML = a.draw(S, true) + '<span class="tag">SpoofMe</span>';
+    const fill = () => { copy.innerHTML = `<h3>${a.title}</h3><p>${a.body}</p><span class="verdict ${a.ok ? "" : "bad"}"><i></i>${a.ok ? "Shows your chosen location" : "Detects simulated location"}</span>`; copy.classList.remove("swap"); };
+    if (firstRun) fill(); else { copy.classList.add("swap"); setTimeout(fill, 240); }
+    if (animate) sweep();
+  }
+  tabs.addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) show(+b.dataset.i); });
+  let drag = false;
+  const at = e => { const r = screen.getBoundingClientRect(); setPos((e.clientX - r.left) / r.width * 100); };
+  screen.addEventListener("pointerdown", e => { drag = true; cancelAnimationFrame(anim); screen.setPointerCapture(e.pointerId); at(e); });
+  screen.addEventListener("pointermove", e => drag && at(e));
+  screen.addEventListener("pointerup", () => drag = false);
+  screen.addEventListener("pointercancel", () => drag = false);
+  knob.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { cancelAnimationFrame(anim); setPos(pos + (e.key === "ArrowRight" ? 5 : -5)); e.preventDefault(); } });
+  setPos(50); show(0, false);
+  // demo sweep the first time the phone scrolls into view
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting && !swept) { swept = true; setTimeout(sweep, 500); o.disconnect(); } }), { threshold: .5 }).observe(screen);
+
+  /* travel route */
+  const route = $("route"), done = $("routeDone"), mover = $("mover"), len = route.getTotalLength();
+  const KM = 4.2, speedIn = $("speedIn"), speedOut = $("speedOut"), modes = $("modes");
+  done.style.strokeDasharray = len; done.style.strokeDashoffset = len;
+  let kmh = 5, k = 0, last = performance.now(), hold = 0, inView = false;
+  const fmtEta = m => m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.max(1, Math.round(m))} min`;
+  function setSpeed(v, fromSlider) {
+    kmh = v; speedOut.textContent = v + " km/h"; if (!fromSlider) speedIn.value = v;
+    $("eta").textContent = fmtEta((KM * (1 - k)) / kmh * 60);
+  }
+  modes.addEventListener("click", e => {
+    const b = e.target.closest(".tab"); if (!b) return;
+    modes.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-pressed", t === b));
+    if (b.dataset.kmh === "custom") { speedIn.focus(); setSpeed(+speedIn.value, true); } else setSpeed(+b.dataset.kmh);
+  });
+  speedIn.addEventListener("input", () => {
+    modes.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-pressed", t.dataset.kmh === "custom"));
+    setSpeed(+speedIn.value, true);
+  });
+  new IntersectionObserver(es => es.forEach(e => inView = e.isIntersecting)).observe(route.closest(".route-card"));
+  // the dot loops the trip in about 4 s at walking pace, faster as speed rises
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!inView) return;
+    if (hold > 0) { hold -= dt; if (hold <= 0) k = 0; }
+    else { k += dt * (.08 + kmh / 120 * .5); if (k >= 1) { k = 1; hold = 1.1; } }
+    const p = route.getPointAtLength(len * (reduce ? 1 : k));
+    mover.setAttribute("transform", `translate(${p.x} ${p.y})`);
+    done.style.strokeDashoffset = len * (1 - (reduce ? 1 : k));
+    $("prog").textContent = Math.round(k * 100) + "%";
+    $("eta").textContent = k >= 1 ? "arrived" : fmtEta((KM * (1 - k)) / kmh * 60);
+  }
+  setSpeed(5); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
