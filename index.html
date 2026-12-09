@@ -407,6 +407,91 @@
     .demo, .travel { grid-template-columns: 1fr; gap: 44px; }
     .demo .phone { margin: 0 auto; }
   }
+
+  /* ---------- start sheet: trial or buy ---------- */
+  .sheet-wrap { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; pointer-events: none; }
+  .sheet-wrap.open { pointer-events: auto; }
+  .sheet-bg { position: absolute; inset: 0; background: rgba(5,5,7,.55); backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); opacity: 0;
+              transition: opacity .45s var(--ease), backdrop-filter .6s var(--ease), -webkit-backdrop-filter .6s var(--ease); }
+  .sheet-wrap.open .sheet-bg { opacity: 1; backdrop-filter: blur(14px) saturate(120%); -webkit-backdrop-filter: blur(14px) saturate(120%); }
+  .ssheet { position: relative; width: min(860px, 100%); max-height: calc(100dvh - 40px); overflow: auto; border-radius: 28px; padding: 1px;
+           background: linear-gradient(150deg, rgba(139,240,200,.6), rgba(34,34,41,.9) 35%, rgba(34,34,41,.9) 70%, rgba(160,140,255,.55));
+           transform-origin: var(--ox, 50%) var(--oy, 50%); opacity: 0; transform: scale(.6) translateY(30px); filter: blur(8px);
+           transition: transform .7s var(--ease), opacity .4s var(--ease), filter .5s var(--ease); scrollbar-width: none; }
+  .sheet-wrap.open .ssheet { opacity: 1; transform: none; filter: none; }
+  .sheet-in { border-radius: 27px; background: radial-gradient(120% 90% at 50% -10%, rgba(139,240,200,.09), transparent 55%), #0D0D10; padding: 34px 32px 28px; position: relative; overflow: hidden; }
+  .sheet-x { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.03);
+             color: var(--muted); cursor: pointer; display: grid; place-items: center; transition: color .2s, border-color .2s, transform .4s var(--ease); z-index: 3; }
+  .sheet-x:hover { color: var(--text); border-color: #3a3a44; transform: rotate(90deg); }
+  .sheet-head { text-align: center; margin-bottom: 26px; }
+  .sheet-head .os-pill { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; margin-bottom: 16px; }
+  .sheet-head h3 { font: 600 clamp(28px, 4.4vw, 40px)/1.05 "Geist", sans-serif; letter-spacing: -.045em; margin: 0 0 10px; }
+  .sheet-head p { color: var(--muted); margin: 0; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .choice { position: relative; border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,.02); padding: 24px 22px 22px; display: flex; flex-direction: column;
+            opacity: 0; transform: translateY(24px) scale(.97); transition: opacity .6s var(--ease), transform .7s var(--ease), border-color .3s, background .3s; }
+  .sheet-wrap.open .choice { opacity: 1; transform: none; }
+  .sheet-wrap.open .choice:nth-child(1) { transition-delay: .12s, .12s, 0s, 0s; }
+  .sheet-wrap.open .choice:nth-child(2) { transition-delay: .2s, .2s, 0s, 0s; }
+  .choice:hover { border-color: #33333d; background: rgba(255,255,255,.035); }
+  .choice.pro { border-color: rgba(139,240,200,.35); background: linear-gradient(170deg, rgba(139,240,200,.07), rgba(255,255,255,.01) 60%); }
+  .choice .ctag { font: 500 12px "Geist Mono", ui-monospace, monospace; color: var(--mint); letter-spacing: .02em; margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
+  .choice .ctag i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(139,240,200,.6); animation: ping 2s infinite; }
+  .choice.trial .ctag { color: var(--ghost); } .choice.trial .ctag i { background: var(--ghost); animation: none; }
+  .choice h4 { font: 600 24px/1.1 "Geist", sans-serif; letter-spacing: -.035em; margin: 0 0 8px; }
+  .choice p.d { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; line-height: 1.55; }
+  .choice ul { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 9px; font-size: 14px; }
+  .choice li { display: flex; gap: 10px; align-items: flex-start; }
+  .choice li svg { width: 16px; height: 16px; flex: none; margin-top: 2px; stroke: var(--mint); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .choice.trial li svg { stroke: var(--ghost); }
+  .choice .grow { flex: 1; }
+  .choice .btn { width: 100%; justify-content: center; }
+  .btn.ghostbtn { background: transparent; color: var(--text); border: 1px solid #34343e; }
+  .btn.ghostbtn:hover { border-color: var(--ghost); background: rgba(160,140,255,.08); }
+  .mini-bill { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; width: max-content; margin-bottom: 14px; position: relative; }
+  .mini-bill button { appearance: none; border: 0; background: transparent; color: var(--muted); font: 500 13px "Geist", sans-serif; padding: 7px 14px; border-radius: 999px; cursor: pointer; position: relative; z-index: 1; transition: color .3s; }
+  .mini-bill button[aria-checked="true"] { color: #08130E; }
+  .mini-bill .mpill { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 999px; background: var(--mint); z-index: 0; transition: transform .45s var(--ease), width .45s var(--ease); }
+  .sheet-price { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .sheet-price b { font: 600 40px/1 "Geist", sans-serif; letter-spacing: -.05em; transition: opacity .2s, transform .35s var(--ease), filter .2s; display: inline-block; }
+  .sheet-price b.swap { opacity: 0; transform: translateY(8px); filter: blur(3px); }
+  .sheet-price span { color: var(--muted); }
+  .sheet-sub { color: var(--muted); font-size: 13px; min-height: 1.5em; margin: 0 0 16px; }
+  .sheet-foot { text-align: center; color: var(--muted); font-size: 12.5px; margin: 18px 0 0; }
+  .sheet-foot a { color: var(--muted); text-decoration: underline; }
+  /* states: choose -> downloading / paying -> thanks */
+  .sheet-stage { transition: opacity .35s var(--ease), transform .5s var(--ease); }
+  .sheet-stage.hide { display: none; }
+  .sheet-stage.leave { opacity: 0; transform: translateY(-14px) scale(.98); }
+  .sheet-stage.enter { animation: stageIn .6s var(--ease) both; }
+  @keyframes stageIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+  .done { text-align: center; padding: 10px 4px 4px; }
+  .done .check { width: 84px; height: 84px; margin: 4px auto 22px; position: relative; }
+  .done .check svg { width: 100%; height: 100%; overflow: visible; }
+  .done .check circle { fill: none; stroke: var(--mint); stroke-width: 2.5; stroke-dasharray: 252; stroke-dashoffset: 252; animation: draw 1s var(--ease) .1s forwards; transform-origin: center; }
+  .done .check path { fill: none; stroke: var(--mint); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .6s var(--ease) .7s forwards; }
+  .done .check::after { content: ""; position: absolute; inset: -18px; border-radius: 50%; background: radial-gradient(circle, rgba(139,240,200,.25), transparent 65%); opacity: 0; animation: glowIn 1.4s var(--ease) .8s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes glowIn { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; } 100% { opacity: .6; transform: scale(1); } }
+  .done h3 { font: 600 clamp(28px, 4.4vw, 40px)/1.05 "Geist", sans-serif; letter-spacing: -.045em; margin: 0 0 10px; }
+  .done p { color: var(--muted); margin: 0 auto 20px; max-width: 30em; }
+  .done .code { display: inline-flex; align-items: center; gap: 10px; border: 1px dashed rgba(139,240,200,.45); border-radius: 12px; padding: 10px 12px 10px 16px; margin: 0 0 20px;
+                font: 500 14px "Geist Mono", ui-monospace, monospace; color: var(--text); background: rgba(139,240,200,.05); }
+  .done .code button { appearance: none; border: 0; border-radius: 8px; background: var(--mint); color: #08130E; font: 600 12px "Geist", sans-serif; padding: 6px 10px; cursor: pointer; }
+  .done .steps3 { display: grid; gap: 10px; text-align: left; max-width: 420px; margin: 0 auto 22px; }
+  .done .steps3 strong { color: var(--text); font-weight: 600; }
+  .done .steps3 div { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; color: #C9C9D1; }
+  .done .steps3 > div > b { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font: 500 12px "Geist Mono", monospace; color: var(--mint); }
+  .done .done-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: fall linear forwards; }
+  @keyframes fall { 0% { opacity: 1; transform: translate3d(0,0,0) rotate(0); } 100% { opacity: 0; transform: translate3d(var(--dx), 640px, 0) rotate(var(--r)); } }
+  .pay-wait { text-align: center; padding: 40px 0 20px; color: var(--muted); }
+  .pay-wait .spin { width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid rgba(139,240,200,.2); border-top-color: var(--mint); margin: 0 auto 16px; animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  body.sheet-lock { overflow: hidden; }
+  @media (max-width: 680px) { .choices { grid-template-columns: 1fr; } .sheet-in { padding: 28px 18px 22px; } }
+  @media (prefers-reduced-motion: reduce) { .ssheet, .choice, .sheet-bg { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -911,6 +996,199 @@ const SPOOFME_REPO = "nutellawoffle/spoof-me";
       .then(r => r.ok ? r.json() : null).then(j => { if (j && j.assets) { release = j; render(); } }).catch(() => {});
   }
 })();
+
+/* ---------- start sheet: trial or buy, and Paddle checkout ---------- */
+addEventListener("DOMContentLoaded", () => {
+  const PADDLE_TOKEN = "live_b0f5abadd011a5f28bdac130afd";
+  const PRICE = { month: "pri_01m9cd1n91rc9htkh8va9d07tz", year: "pri_01m9cd6w4e5xgvegx2wvec7d3y" };
+  const $ = id => document.getElementById(id);
+  const wrap = $("startSheet"), sheet = wrap.querySelector(".ssheet");
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+  const india = /^Asia\/(Kolkata|Calcutta)$/.test(tz) || /-IN$/i.test(navigator.language || "");
+  const P = india ? { month: "₹499", year: "₹3,499", ym: "About ₹292 a month · cancel anytime", save: "Save 42%", methods: "UPI, card, PayPal or Apple Pay" }
+                  : { month: "$9", year: "$49.99", ym: "About $4.17 a month · cancel anytime", save: "Save 54%", methods: "Card, PayPal or Apple Pay" };
+  wrap.querySelectorAll("[data-price]").forEach(el => { if (P[el.dataset.price]) el.textContent = P[el.dataset.price]; });
+
+  const params = new URLSearchParams(location.search);
+  const fromApp = params.get("buy") === "1";            // opened by the app: spoofme.net/buy?device=…
+  const deviceId = (params.get("device") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+  let plan = params.get("plan") === "year" ? "year" : "month";
+  let pendingHref = "#", pendingOS = "mac", lastFocus = null;
+
+  /* billing toggle */
+  const mb = wrap.querySelector(".mini-bill"), mpill = mb.querySelector(".mpill"), mbtn = [...mb.querySelectorAll("button")];
+  const placeM = () => { const b = mbtn.find(x => x.dataset.mplan === plan); if (!b || !b.offsetWidth) return; mpill.style.width = b.offsetWidth + "px"; mpill.style.transform = `translateX(${b.offsetLeft - 3}px)`; };
+  function setPlan(p, animate = true) {
+    plan = p;
+    mbtn.forEach(b => b.setAttribute("aria-checked", b.dataset.mplan === p));
+    placeM();
+    const amt = $("sheetAmt");
+    const apply = () => { amt.textContent = P[p]; $("sheetPer").textContent = p === "year" ? "/ year" : "/ month"; $("sheetSub").textContent = p === "year" ? P.ym : "Cancel anytime."; amt.classList.remove("swap"); };
+    if (animate) { amt.classList.add("swap"); setTimeout(apply, 160); } else apply();
+  }
+  mbtn.forEach(b => b.addEventListener("click", () => setPlan(b.dataset.mplan)));
+
+  /* stages */
+  function stage(name) {
+    const cur = wrap.querySelector(".sheet-stage:not(.hide)"), next = wrap.querySelector(`[data-stage="${name}"]`);
+    if (cur === next) return;
+    const show = () => { next.classList.remove("hide"); next.classList.remove("enter"); void next.offsetWidth; next.classList.add("enter"); sheet.scrollTop = 0; };
+    if (cur) { cur.classList.add("leave"); setTimeout(() => { cur.classList.add("hide"); cur.classList.remove("leave"); show(); }, 260); } else show();
+  }
+
+  /* open / close, growing out of the button that was clicked */
+  function open(fromEl) {
+    lastFocus = document.activeElement;
+    if (fromEl && fromEl.getBoundingClientRect) {
+      const r = fromEl.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+      const sw = Math.min(860, vw - 40), sh = Math.min(sheet.scrollHeight || 600, vh - 40);
+      const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+      sheet.style.setProperty("--ox", (r.left + r.width / 2 - sx) + "px");
+      sheet.style.setProperty("--oy", (r.top + r.height / 2 - sy) + "px");
+    }
+    wrap.querySelectorAll(".sheet-stage").forEach(s => s.classList.add("hide"));
+    wrap.querySelector('[data-stage="choose"]').classList.remove("hide");
+    wrap.classList.add("open"); wrap.setAttribute("aria-hidden", "false"); document.body.classList.add("sheet-lock");
+    requestAnimationFrame(() => { placeM(); setTimeout(placeM, 350); });
+    setTimeout(() => $("buyGo").focus({ preventScroll: true }), 400);
+  }
+  function close() {
+    wrap.classList.remove("open"); wrap.setAttribute("aria-hidden", "true"); document.body.classList.remove("sheet-lock");
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  wrap.addEventListener("click", e => { if (e.target.closest("[data-close]")) close(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && wrap.classList.contains("open")) close(); });
+
+  /* every download button opens the sheet first */
+  const osOf = a => (a.id === "winBtn" || a.classList.contains("dl-win")) ? "win" : "mac";
+  document.querySelectorAll("#macBtn, #winBtn, .dl-mac, .dl-win").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    pendingHref = a.href; pendingOS = osOf(a);
+    $("sheetOS").textContent = pendingOS === "win" ? "SpoofMe for Windows" : "SpoofMe for Mac";
+    open(a);
+  }, true));
+  document.querySelectorAll('.price-card a[href="#download"]').forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const mac = document.getElementById("macBtn");
+    pendingHref = mac ? mac.href : "#download"; pendingOS = /Windows/i.test(navigator.userAgent) ? "win" : "mac";
+    if (pendingOS === "win") pendingHref = document.getElementById("winBtn").href;
+    $("sheetOS").textContent = pendingOS === "win" ? "SpoofMe for Windows" : "SpoofMe for Mac";
+    const pl = document.querySelector('.billing button[aria-checked="true"]');
+    if (pl) setPlan(pl.dataset.plan, false);
+    open(a);
+  }, true));
+
+  const stepsHTML = (list) => list.map((t, i) => `<div><b>${i + 1}</b><span>${t}</span></div>`).join("");
+  const installSteps = () => pendingOS === "win"
+    ? ["Open <strong>SpoofMe-Windows-Setup.exe</strong> and follow the installer.", "Plug in your iPhone with a cable and tap <strong>Trust</strong>.", "Follow the setup checklist in SpoofMe, then pick a place."]
+    : ["Open the downloaded file and drag <strong>SpoofMe</strong> into Applications.", "Plug in your iPhone with a cable and tap <strong>Trust</strong>.", "Follow the setup checklist in SpoofMe, then pick a place."];
+
+  function startDownload() {
+    if (!pendingHref || pendingHref.endsWith("#")) return;
+    const a = document.createElement("a"); a.href = pendingHref; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+  }
+  $("trialGo").addEventListener("click", e => {
+    e.preventDefault();
+    startDownload();
+    $("trialSteps").innerHTML = stepsHTML(installSteps());
+    $("trialAgain").href = pendingHref;
+    stage("trial");
+  });
+
+  /* confetti */
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = $("confetti"), colors = ["#8BF0C8", "#A08CFF", "#EDEDEF", "#5FD3A6"];
+    box.innerHTML = "";
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement("i");
+      c.style.left = Math.random() * 100 + "%";
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      c.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      c.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+      c.style.animationDelay = (Math.random() * .5) + "s";
+      c.style.width = (5 + Math.random() * 5) + "px";
+      box.appendChild(c);
+    }
+    setTimeout(() => (box.innerHTML = ""), 4200);
+  }
+
+  function showThanks(txn) {
+    $("codeText").textContent = txn || "Check your receipt email";
+    $("codeCopy").style.display = txn ? "" : "none";
+    if (fromApp) {
+      $("thanksTitle").textContent = "You're in. Thank you!";
+      $("thanksText").textContent = "Your membership is active. Head back to SpoofMe: it unlocks by itself within a few seconds.";
+      $("thanksSteps").innerHTML = stepsHTML(["Switch back to the SpoofMe app.", "Wait a moment for it to unlock. If it doesn't, click <strong>I already bought it</strong> and paste the code above."]);
+      $("thanksDl").style.display = "none";
+    } else {
+      $("thanksSteps").innerHTML = stepsHTML([...installSteps().slice(0, 1), "In SpoofMe, click <strong>I already bought it</strong> and paste the code above.", "Plug in your iPhone and pick a place."]);
+      $("thanksDl").href = pendingHref && !pendingHref.endsWith("#") ? pendingHref : "#download";
+      $("thanksDl").style.display = "";
+    }
+    stage("thanks");
+    setTimeout(confetti, 350);
+  }
+  $("codeCopy").addEventListener("click", () => {
+    navigator.clipboard && navigator.clipboard.writeText($("codeText").textContent).then(() => { $("codeCopy").textContent = "Copied"; setTimeout(() => ($("codeCopy").textContent = "Copy"), 1600); });
+  });
+  $("thanksDl").addEventListener("click", e => { if (pendingHref && !pendingHref.endsWith("#")) { e.preventDefault(); startDownload(); } });
+
+  /* Paddle */
+  let paddleReady = false;
+  function initPaddle() {
+    if (paddleReady || !window.Paddle) return paddleReady;
+    try {
+      Paddle.Initialize({
+        token: PADDLE_TOKEN,
+        eventCallback: ev => {
+          if (!ev || !ev.name) return;
+          if (ev.name === "checkout.loaded") { $("payMsg").textContent = "Checkout is open."; }
+          if (ev.name === "checkout.closed" && wrap.classList.contains("open") && !wrap.dataset.paid) stage("choose");
+          if (ev.name === "checkout.completed") {
+            wrap.dataset.paid = "1";
+            const txn = ev.data && (ev.data.transaction_id || ev.data.id);
+            setTimeout(() => { try { Paddle.Checkout.close(); } catch (_) {} if (!wrap.classList.contains("open")) open(); showThanks(txn); }, 1400);
+          }
+        }
+      });
+      paddleReady = true;
+    } catch (err) { console.warn("Paddle init failed", err); }
+    return paddleReady;
+  }
+  $("buyGo").addEventListener("click", () => {
+    stage("paying");
+    if (!initPaddle()) { $("payMsg").textContent = "Checkout couldn't load. Check your connection, or email support@spoofme.net."; return; }
+    const customData = { source: fromApp ? "app" : "website" };
+    if (deviceId) customData.device_id = deviceId;
+    try {
+      Paddle.Checkout.open({
+        items: [{ priceId: PRICE[plan], quantity: 1 }],
+        customData,
+        settings: { displayMode: "overlay", theme: "dark", locale: "en", allowLogout: true, showAddDiscounts: false }
+      });
+    } catch (err) {
+      $("payMsg").textContent = "Checkout isn't available yet. Please try again soon, or email support@spoofme.net.";
+    }
+  });
+
+  /* Paddle's default payment link (spoofme.net/pay?_ptxn=…) opens checkout on its own once initialised */
+  if (params.get("_ptxn")) { initPaddle(); }
+
+  /* opened from the app */
+  setPlan(plan, false);
+  if (fromApp) {
+    $("sheetOS").textContent = "Your SpoofMe membership";
+    $("sheetTitle").textContent = "Keep SpoofMe going.";
+    wrap.querySelector(".sheet-head p").textContent = "Your free day is over. Pick a plan and you're back in seconds.";
+    const trial = wrap.querySelector(".choice.trial"); trial.style.display = "none";
+    wrap.querySelector(".choices").style.gridTemplateColumns = "minmax(0, 460px)";
+    wrap.querySelector(".choices").style.justifyContent = "center";
+    const go = () => open(null);
+    if (document.readyState === "complete") setTimeout(go, 600); else addEventListener("load", () => setTimeout(go, 900));
+  }
+});
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -938,6 +1216,7 @@ const SPOOFME_REPO = "nutellawoffle/spoof-me";
     startMini();
   }
   if (reduce) endIntro();
+  else if (/[?&](buy=1|_ptxn=)/.test(location.search)) setTimeout(endIntro, 0);
   else {
     // coordinates scramble while the logo lands
     const target = [37.7749, -122.4194]; const t0 = performance.now();
@@ -1254,5 +1533,88 @@ const SPOOFME_REPO = "nutellawoffle/spoof-me";
   setSpeed(5); requestAnimationFrame(tick);
 })();
 </script>
+
+<div class="sheet-wrap" id="startSheet" aria-hidden="true">
+  <div class="sheet-bg" data-close></div>
+  <div class="ssheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-in">
+      <button class="sheet-x" data-close aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 1l12 12M13 1L1 13"/></svg></button>
+      <div class="confetti" id="confetti"></div>
+
+      <!-- stage 1: choose -->
+      <div class="sheet-stage" data-stage="choose">
+        <div class="sheet-head">
+          <span class="os-pill" id="sheetOS">SpoofMe for Mac</span>
+          <h3 id="sheetTitle">How do you want to start?</h3>
+          <p>Try everything free first, or skip straight to the full membership.</p>
+        </div>
+        <div class="choices">
+          <div class="choice trial" data-tilt="3">
+            <span class="ctag"><i></i>FREE · 24 HOURS</span>
+            <h4>Start free trial</h4>
+            <p class="d">Every feature, no credit card. When your free day ends, SpoofMe asks if you'd like to subscribe.</p>
+            <ul>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Set any location, anywhere</li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Travel mode with custom speed</li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Nothing to pay, nothing to cancel</li>
+            </ul>
+            <div class="grow"></div>
+            <a class="btn ghostbtn big" id="trialGo" href="#">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="16" height="16"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+              Download &amp; start trial
+            </a>
+          </div>
+          <div class="choice pro" data-tilt="3">
+            <span class="ctag"><i></i>MEMBERSHIP</span>
+            <h4>Buy it now</h4>
+            <div class="mini-bill" role="radiogroup" aria-label="Billing">
+              <span class="mpill" aria-hidden="true"></span>
+              <button role="radio" aria-checked="true" data-mplan="month">Monthly</button>
+              <button role="radio" aria-checked="false" data-mplan="year">Yearly · <span data-price="save">Save 54%</span></button>
+            </div>
+            <div class="sheet-price"><b id="sheetAmt">$9</b><span id="sheetPer">/ month</span></div>
+            <p class="sheet-sub" id="sheetSub">Cancel anytime.</p>
+            <ul>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No waiting, unlocked from the start</li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-price="methods">Card, PayPal or Apple Pay</span></li>
+            </ul>
+            <div class="grow"></div>
+            <button class="btn primary big" id="buyGo">Continue to checkout</button>
+          </div>
+        </div>
+        <p class="sheet-foot">Secure checkout by Paddle · <a href="/terms">Terms</a> · <a href="/refunds">14-day refunds</a></p>
+      </div>
+
+      <!-- stage 2: checkout opening -->
+      <div class="sheet-stage hide" data-stage="paying">
+        <div class="pay-wait"><div class="spin"></div><p id="payMsg">Opening secure checkout…</p></div>
+      </div>
+
+      <!-- stage 3a: trial download started -->
+      <div class="sheet-stage hide" data-stage="trial">
+        <div class="done">
+          <div class="check"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40"/><path d="M26 43l11 11 21-23"/></svg></div>
+          <h3>Your free day starts now.</h3>
+          <p>Your download has started. The 24-hour clock begins the first time you open SpoofMe.</p>
+          <div class="steps3" id="trialSteps"></div>
+          <div class="done-row"><a class="btn ghostbtn" id="trialAgain" href="#">Download didn't start?</a><button class="btn primary" data-close>Got it</button></div>
+        </div>
+      </div>
+
+      <!-- stage 3b: bought -->
+      <div class="sheet-stage hide" data-stage="thanks">
+        <div class="done">
+          <div class="check"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40"/><path d="M26 43l11 11 21-23"/></svg></div>
+          <h3 id="thanksTitle">Welcome to SpoofMe. Thank you!</h3>
+          <p id="thanksText">Your membership is active. A receipt is on its way to your email.</p>
+          <div class="code" id="codeBox"><span id="codeText">txn_…</span><button id="codeCopy">Copy</button></div>
+          <div class="steps3" id="thanksSteps"></div>
+          <div class="done-row"><a class="btn primary" id="thanksDl" href="#">Download SpoofMe</a><button class="btn ghostbtn" data-close>Close</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 </body>
 </html>
