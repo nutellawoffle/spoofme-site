@@ -47,6 +47,7 @@
   .intro-word .me { color: var(--mint); }
   /* emoji: Apple's set wherever the device has it */
   .emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; letter-spacing: 0; font-weight: 400; }
+  .emo .ei { display: block; width: 1.08em; height: 1.08em; }
   .intro-word .emo { font-size: .78em; align-self: center; margin-left: .06em; animation: letterUp .9s var(--ease) both, hush 1.6s var(--ease-io) 1.5s both; }
   @keyframes hush { 0%, 100% { rotate: 0deg; } 30% { rotate: -9deg; } 60% { rotate: 6deg; } }
   h1 .emo { font-size: .72em; display: inline-block; margin-left: .26em; vertical-align: .06em; transform-origin: 50% 70%; animation: peek 4.5s var(--ease-io) 2.4s infinite; }
@@ -532,7 +533,7 @@
   <div class="wrap">
     <div>
       <p class="kicker fade"><span class="dot"></span>Location changer for iPhone</p>
-      <h1><span class="line"><span>Be anywhere.<span class="emo" aria-hidden="true">👀</span></span></span></h1>
+      <h1><span class="line"><span>Be anywhere.<span class="emo" aria-hidden="true"><img class="ei" src="/emoji/eyes.png" alt=""></span></span></span></h1>
       <p class="rotator fade d1" aria-live="polite"><span class="rot-word" id="rot"><b>Girlfriend</b> checking Find My?</span></p>
       <div class="cta-row fade d2">
         <a class="btn primary dl-mac" href="#download" data-magnet>
@@ -1211,7 +1212,7 @@ addEventListener("DOMContentLoaded", () => {
   $("introWord").innerHTML = [...word].map((c, i) =>
     c === " " ? '<span class="gap"></span>' :
     `<span class="${i > 5 ? "me" : ""}" style="animation-delay:${.35 + i * .06}s">${c}</span>`).join("")
-    + `<span class="gap"></span><span class="emo" style="animation-delay:${.35 + word.length * .06 + .08}s, 1.5s">🤫</span>`;
+    + `<span class="gap"></span><span class="emo" style="animation-delay:${.35 + word.length * .06 + .08}s, 1.5s"><img class="ei" src="/emoji/shush.png" alt=""></span>`;
 
   let introDone = false;
   function endIntro() {
@@ -1452,7 +1453,7 @@ addEventListener("DOMContentLoaded", () => {
         <div class="sheet"><h4>People</h4>${row(s, "ME", ME, "Me", "Home", "New York", "Now")}${row(s, "AR", "#C9B8FF", "Aria", "2 km away", "11,800 km away", "2 min")}</div>` },
     { name: "Snapchat", title: "Your pin moves on the friend map.", body: "Friends who can see you on the map see your pin in the new city.", ok: true,
       draw: (L, s) => `${streets(s ? 99 : 13, snap, s ? -15 : 20)}${bar}<div class="ui-search">Search the map</div>${loc(s, s ? "New York" : "Home")}${label(s, L.area, 250)}
-        <div class="mk" style="left:${X(s)}px;top:330px"><div class="bubble tail" style="background:#FFE27A;font-size:22px">🙂</div></div>
+        <div class="mk" style="left:${X(s)}px;top:330px"><div class="bubble tail" style="background:#FFE27A;font-size:22px"><img class="ei" src="/emoji/smile.png" alt="" style="width:28px;height:28px"></div></div>
         <div class="pill ${s ? "r" : "l"}">${s ? "Seen in New York" : "Seen at home"}</div>` },
     { name: "Life360", title: "The circle sees where you choose.", body: "Your circle sees your marker at the place you picked, until you switch back.", ok: true,
       draw: (L, s) => `${streets(s ? 57 : 23, dark, s ? 4 : 30)}${bar}${loc(s, s ? "New York" : "Home")}${label(s, L.area, 190)}

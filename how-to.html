@@ -103,6 +103,7 @@ footer a { color:var(--muted); margin-right:16px; }
 .stage { position:absolute; left:0; top:0; width:640px; height:400px; transform-origin:0 0; overflow:hidden; font:11px/1.35 -apple-system, BlinkMacSystemFont, "Geist", system-ui, sans-serif; color:#ECECF0; user-select:none; }
 .win .stage { font-family:"Segoe UI", "Geist", system-ui, sans-serif; }
 .stage * { box-sizing:border-box; }
+.ei { width:1.35em; height:1.35em; vertical-align:-.3em; }
 .h { opacity:0; transform:scale(.94); transition:opacity .28s, transform .36s var(--ease); pointer-events:none; }
 .h.on { opacity:1; transform:none; }
 .gone { display:none !important; }
@@ -450,7 +451,7 @@ const mdesk = inner => `<div class="mdesk"><div class="mbar"><b>Finder</b><span>
 const mwin = (x, y, w, h, title, inner, cls = "", id = "") => `<div class="mwin ${cls}" ${id ? `id="${id}"` : ""} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="tb"><i></i><i></i><i></i><span>${title}</span></div><div class="wc">${inner}</div></div>`;
 const wdesk = inner => `<div class="wdesk">${inner}<div class="taskbar"><i class="tst"></i><i></i><i style="background:#f2c94c"></i><i style="background:#2f80ed"></i><i></i><span class="clock">9:41<br>12-12-2026</span></div></div>`;
 const wwin = (x, y, w, h, title, inner, cls = "", id = "") => `<div class="wwin ${cls}" ${id ? `id="${id}"` : ""} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="tb">${title}<span class="ctl"><b>─</b><b>▢</b><b>✕</b></span></div><div class="wc">${inner}</div></div>`;
-const site = os => `<div class="site"><div class="addr"><span>🔒</span>spoofme.net<span class="dli" id="dli">⤓</span></div><div class="snav"><span class="sbrand">spoof<b>me</b></span><small>Pricing · Help · Download</small></div>
+const site = os => `<div class="site"><div class="addr"><span><img class="ei" src="/emoji/lock.png" alt=""></span>spoofme.net<span class="dli" id="dli">⤓</span></div><div class="snav"><span class="sbrand">spoof<b>me</b></span><small>Pricing · Help · Download</small></div>
   <div class="shero"><h3>Where to next?</h3><p>Free for your first 24 hours. No credit card needed.</p><div class="sbtns">${os === "mac"
     ? `<span class="sbtn" id="dl">Download for Mac</span><span class="sbtn gh">Windows</span>`
     : `<span class="sbtn" id="dl">Download for Windows</span><span class="sbtn gh">Mac</span>`}</div></div></div>`;
@@ -530,7 +531,7 @@ S.mAllow = {
        ["Location Services","Contacts","Calendars","Reminders","Photos","Bluetooth","Microphone","Camera","Files & Folders","Full Disk Access","Accessibility"].map(n => `<div class="srow">${n.replace("&", "&amp;")}<span class="v">›</span></div>`).join("")}</div>
        <h6>Security</h6><div class="sgrp"><div class="srow">Allow applications from<span class="v">App Store &amp; Known Developers</span></div>
        <div class="srow blk" id="blk"><span>“SpoofMe” was blocked to protect your Mac.</span><span class="sbtn2" id="oa">Open Anyway</span></div></div></div></div></div>`) +
-    `<div class="msheet h" id="pw"><div class="lk">🔒</div><b>Privacy &amp; Security</b><p>Enter your Mac password to allow this.</p><div class="fld lab">You</div><div class="fld" id="pf"></div><div class="row2"><span class="mbtn">Cancel</span><span class="mbtn blue" id="ms">Modify Settings</span></div></div>
+    `<div class="msheet h" id="pw"><div class="lk"><img class="ei" src="/emoji/lock.png" alt="" style="width:22px;height:22px"></div><b>Privacy &amp; Security</b><p>Enter your Mac password to allow this.</p><div class="fld lab">You</div><div class="fld" id="pf"></div><div class="row2"><span class="mbtn">Cancel</span><span class="mbtn blue" id="ms">Modify Settings</span></div></div>
      <div class="malert h" id="al2">${APPIC()}<h4>Open “SpoofMe”?</h4><p>macOS asks you to confirm one last time. SpoofMe will open normally from now on.</p><span class="mbtn blue" id="oa2">Open Anyway</span><span class="mbtn">Done</span></div>
      ${mwin(170, 96, 300, 200, "SpoofMe", `<div class="welcome">${APPIC("lg")}<b>Welcome to SpoofMe</b><small>Plug in your iPhone to start</small></div>`, "h", "appw")}`),
   async run(c) {
@@ -668,7 +669,7 @@ S.wDownload = {
 };
 
 S.wSmart = {
-  tpl: () => wdesk(wwin(60, 40, 440, 230, "📁 Downloads", `<div class="flist"><div class="hd"><span>Name</span><span>Type</span><span>Size</span></div><div id="f"><span>📦 SpoofMe-Windows-Setup.exe</span><span>Application</span><span>86 MB</span></div></div>`)) +
+  tpl: () => wdesk(wwin(60, 40, 440, 230, `<img class="ei" src="/emoji/folder.png" alt=""> Downloads`, `<div class="flist"><div class="hd"><span>Name</span><span>Type</span><span>Size</span></div><div id="f"><span><img class="ei" src="/emoji/package.png" alt=""> SpoofMe-Windows-Setup.exe</span><span>Application</span><span>86 MB</span></div></div>`)) +
     `<div class="ss h" id="ss"><span class="x">✕</span><h4>Windows protected your PC</h4><p>Microsoft Defender SmartScreen prevented an unrecognised app from starting. Running this app might put your PC at risk.</p><span class="lnk" id="mi">More info</span>
      <div class="gone" id="sx" style="margin-top:12px"><p>App: SpoofMe-Windows-Setup.exe<br>Publisher: Unknown publisher</p></div>
      <div class="foot"><span class="ssb gone" id="ra">Run anyway</span><span class="ssb pri">Don't run</span></div></div>
@@ -713,7 +714,7 @@ S.wInstall = {
 };
 
 S.wStore = {
-  tpl: () => wdesk(wwin(60, 22, 520, 330, "🛍 Microsoft Store", `<div class="store"><div class="inp" id="sq"><span class="ph" id="sqp">Search apps, games, movies and more</span><span id="sqt" class="gone"></span></div>
+  tpl: () => wdesk(wwin(60, 22, 520, 330, `<img class="ei" src="/emoji/bags.png" alt=""> Microsoft Store`, `<div class="store"><div class="inp" id="sq"><span class="ph" id="sqp">Search apps, games, movies and more</span><span id="sqt" class="gone"></span></div>
     <div class="scard h" id="card"><div class="sic"><svg viewBox="0 0 24 34"><rect x="2" y="1" width="20" height="32" rx="4" fill="none" stroke="#444" stroke-width="2"/><rect x="9" y="4" width="6" height="2" rx="1" fill="#444"/></svg></div><div><b>Apple Devices</b><small>Apple Inc. · Free</small><p>Sync and manage your iPhone on Windows.</p></div><span class="wbtn acc" id="get">Get</span></div></div>`)),
   async run(c) {
     c.say("Open the <b>Microsoft Store</b> and search <b>Apple Devices</b>");
