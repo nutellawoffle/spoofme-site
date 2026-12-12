@@ -806,7 +806,8 @@
     : { month: "$9", year: "$49.99", perYearMonth: "About $4.17 a month, billed yearly.", save: "Save 54%",
         methods: "credit or debit card, PayPal or Apple Pay" };
   document.querySelectorAll("[data-price]").forEach(el => { if (P[el.dataset.price]) el.textContent = P[el.dataset.price]; });
-  if (!india) { const u = document.querySelector("#payMethods .upi"); if (u) u.remove(); }
+  const upi = document.querySelector("#payMethods .upi"), setUpi = on => { if (upi) upi.style.display = on ? "" : "none"; };
+  setUpi(india);
 
   const amount = document.getElementById("amount"), per = document.getElementById("per"), note = document.getElementById("perMonth");
   const group = document.querySelector(".billing"), pill = group.querySelector(".bpill");
@@ -825,6 +826,14 @@
   };
   buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.plan)));
   amount.textContent = P.month;
+  // real prices from Paddle (by the visitor's location, same as checkout)
+  addEventListener("spoof:prices", e => {
+    Object.assign(P, e.detail.main);
+    document.querySelectorAll("[data-price]").forEach(el => { if (P[el.dataset.price]) el.textContent = P[el.dataset.price]; });
+    setUpi(e.detail.inr);
+    const b = buttons.find(x => x.getAttribute("aria-checked") === "true"), pl = b ? b.dataset.plan : "month";
+    amount.textContent = P[pl]; note.textContent = pl === "year" ? P.perYearMonth : "Billed monthly after your free day.";
+  });
   requestAnimationFrame(() => place(buttons[0]));
   addEventListener("resize", () => place(buttons.find(b => b.getAttribute("aria-checked") === "true")));
   document.fonts && document.fonts.ready.then(() => place(buttons.find(b => b.getAttribute("aria-checked") === "true")));
@@ -1013,6 +1022,11 @@ addEventListener("DOMContentLoaded", () => {
   const P = india ? { month: "₹499", year: "₹3,499", ym: "About ₹292 a month · cancel anytime", save: "Save 42%", methods: "UPI, card, PayPal or Apple Pay" }
                   : { month: "$9", year: "$49.99", ym: "About $4.17 a month · cancel anytime", save: "Save 54%", methods: "Card, PayPal or Apple Pay" };
   wrap.querySelectorAll("[data-price]").forEach(el => { if (P[el.dataset.price]) el.textContent = P[el.dataset.price]; });
+  addEventListener("spoof:prices", e => {
+    Object.assign(P, e.detail.sheet);
+    wrap.querySelectorAll("[data-price]").forEach(el => { if (P[el.dataset.price]) el.textContent = P[el.dataset.price]; });
+    $("sheetAmt").textContent = P[plan]; $("sheetSub").textContent = plan === "year" ? P.ym : "Cancel anytime.";
+  });
 
   const params = new URLSearchParams(location.search);
   const fromApp = params.get("buy") === "1";            // opened by the app: spoofme.net/buy?device=…
@@ -1178,6 +1192,26 @@ addEventListener("DOMContentLoaded", () => {
       $("payMsg").textContent = "Checkout isn't available yet. Please try again soon, or email support@spoofme.net.";
     }
   });
+
+  /* show the visitor's real local price, straight from Paddle */
+  if (initPaddle() && Paddle.PricePreview) {
+    Paddle.PricePreview({ items: [{ priceId: PRICE.month, quantity: 1 }, { priceId: PRICE.year, quantity: 1 }] }).then(r => {
+      const d = r && r.data; if (!d || !d.details) return;
+      const cur = d.currencyCode, li = d.details.lineItems || [];
+      const get = id => li.find(x => x.price && x.price.id === id), m = get(PRICE.month), y = get(PRICE.year);
+      if (!m || !y || !cur) return;
+      const fd = new Intl.NumberFormat("en", { style: "currency", currency: cur }).resolvedOptions().maximumFractionDigits;
+      const num = x => Number(x.totals.total) / Math.pow(10, fd);
+      const fmt = v => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, minimumFractionDigits: v % 1 ? fd : 0, maximumFractionDigits: fd }).format(v);
+      const mv = num(m), yv = num(y); if (!(mv > 0 && yv > 0)) return;
+      const pm = fmt(cur === "INR" ? Math.round(yv / 12) : Math.round(yv / 12 * 100) / 100);
+      const save = "Save " + Math.round((1 - yv / (12 * mv)) * 100) + "%", inr = cur === "INR";
+      const month = fmt(mv), year = fmt(yv);
+      dispatchEvent(new CustomEvent("spoof:prices", { detail: { inr,
+        main: { month, year, save, perYearMonth: `About ${pm} a month, billed yearly.`, methods: (inr ? "UPI, credit" : "credit") + " or debit card, PayPal or Apple Pay" },
+        sheet: { month, year, save, ym: `About ${pm} a month · cancel anytime`, methods: (inr ? "UPI, card" : "Card") + ", PayPal or Apple Pay" } } }));
+    }).catch(err => console.warn("Price preview failed", err));
+  }
 
   /* Paddle's default payment link (spoofme.net/pay?_ptxn=…) opens checkout on its own once initialised */
   if (params.get("_ptxn")) { initPaddle(); }
