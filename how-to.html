@@ -523,7 +523,7 @@ footer a { color:var(--muted); margin-right:16px; }
       <div><h3>iPhone app: LocalDevVPN isn't in my App Store</h3><p>Use <a href="https://apps.apple.com/app/wireguard/id1441195209" target="_blank" rel="noopener">WireGuard</a> instead. In SpoofMe go to <b>Settings › Tunnel app</b>, choose <b>WireGuard</b> and tap <b>Add the SpoofMe tunnel to WireGuard</b>, then switch it on in WireGuard.</p></div>
       <div><h3>iPhone app: it stopped opening</h3><p>Apps installed with a free Apple ID last 7 days. Plug in, open iloader with the <b>same Apple ID</b> and <b>Import IPA</b> again. Nothing is lost.</p></div>
       <div><h3>iPhone app: after restarting my iPhone</h3><p>Turn LocalDevVPN on again and open SpoofMe while online. The first connection takes about 20 seconds while it prepares your iPhone.</p></div>
-      <div><h3>iPhone app: the pairing file was refused</h3><p>This happens after an iOS update. In iloader, export a new pairing file and import it in SpoofMe's <b>Settings</b>.</p></div>
+      <div><h3>iPhone app: the pairing was refused</h3><p>This can happen after an iOS update. In SpoofMe open <b>Settings › Pair this iPhone again</b> and tap Allow on the alert.</p></div>
       <div><h3>Does it need the cable every time?</h3><p>The cable is only needed for the first setup. After that SpoofMe can connect over the same Wi-Fi too, or you can set it to cable only in the app.</p></div>
     </div>
   </section>
@@ -880,7 +880,7 @@ STEPS.ios = [
   { k: "iDl", t: "Download SpoofMe for iPhone", body: `<p>On your computer, click <a href="${IPA}" download><b>Download for iPhone</b></a> (also at the top of this tab). You get <b>SpoofMe-iPhone.ipa</b> in your Downloads.</p><p class="tip">An .ipa file is simply an iPhone app. Don't open it on your computer: iloader installs it in the next step.</p>` },
   { k: "iInstall", warn: true, t: "Install it with iloader", body: `<ol><li>Plug your iPhone into your computer, unlock it and tap <b>Trust</b> if asked.</li><li>Open iloader and sign in with an <b>Apple ID</b>. A free one works. Apple may ask you to approve the sign-in on your iPhone.</li><li>Pick your iPhone, choose <b>Import IPA</b> and select <b>SpoofMe-iPhone.ipa</b>.</li><li>Wait a few seconds until it says it's installed.</li></ol><p class="note">Your Apple ID only goes to Apple, to sign the app for your iPhone. iloader is open source and SpoofMe never sees it. Prefer to keep things separate? A spare Apple ID works just as well.</p>` },
   { k: "iTrust", warn: true, t: "Trust your Apple ID on the iPhone", body: `<p>The first time, iOS asks you to trust apps installed with your Apple ID:</p><ol><li>Open <b>Settings › General › VPN &amp; Device Management</b>.</li><li>Tap your Apple ID under <b>Developer App</b>.</li><li>Tap <b>Trust</b>, then <b>Trust</b> again.</li></ol><p class="tip">This is the normal way iPhones run apps that aren't from the App Store.</p>` },
-  { k: "iPair", t: "Send the pairing file to your iPhone", body: `<ol><li>In iloader, open <b>Pairing File</b> and click <b>Export</b>.</li><li>Send the file to your iPhone with <b>AirDrop</b>, Mail or iCloud Drive.</li><li>Open it and choose <b>SpoofMe</b>, or tap <b>Import</b> inside SpoofMe and pick the file.</li></ol><p class="note">The pairing file is the key that lets SpoofMe use your iPhone's developer tools without a computer. <b>Keep it private and never share it</b>, not even with support.</p>` },
+  { k: "iPair", t: "Pair SpoofMe with your iPhone", body: `<ol><li>Make sure your tunnel is on (<b>LocalDevVPN</b> connected, or <b>SpoofMe</b> switched on in WireGuard).</li><li>Open SpoofMe on your iPhone and tap <b>Allow</b> when it asks to find devices on your local network.</li><li>Tap <b>Pair this iPhone</b>.</li><li>Your iPhone shows an alert. Tap <b>Allow</b> (or <b>Trust</b>) and enter your passcode.</li></ol><p class="tip">No computer and no files. SpoofMe remembers the pairing, so you only do this once.</p><p class="note">On iOS older than 26: in iloader open <b>Pairing File › Export</b>, AirDrop the file to your iPhone and tap <b>Import a pairing file instead</b> in SpoofMe's Settings. Never share a pairing file.</p>` },
   { k: "iGo", t: "Open SpoofMe and go anywhere", body: `<ol><li>Open SpoofMe and tap <b>Allow</b> when it asks to find devices on your local network.</li><li>Make sure <b>LocalDevVPN</b> is connected. Using WireGuard? In SpoofMe tap <b>Settings › Tunnel app › WireGuard › Add the SpoofMe tunnel to WireGuard</b>, choose WireGuard, then switch on <b>SpoofMe</b> in WireGuard. SpoofMe shows <b>Connected</b> at the bottom.</li><li>Tap the map or search a place, then <b>Set Location</b>. Or switch to <b>Travel</b> to walk, cycle or drive there.</li></ol><p class="tip">Keep SpoofMe running in the background to hold the location. Tap <b>Real Location</b> to come back.</p>` },
   { k: "iRefresh", t: "Every 7 days: refresh it", body: `<p>Apple lets apps installed with a free Apple ID run for 7 days. SpoofMe shows a reminder 2 days before.</p><ol><li>Plug in, open iloader and sign in with the <b>same Apple ID</b>.</li><li>Choose <b>Import IPA</b> and select the newest SpoofMe-iPhone.ipa.</li></ol><p class="tip">Takes about a minute and keeps your places and settings. With a paid Apple Developer account it lasts a whole year.</p>` }
 ];
@@ -967,16 +967,27 @@ S.iTrust = {
   }
 };
 S.iPair = {
-  tpl: () => ilwin(`<div class="ildev sel"><span class="ph"></span>iPhone · connected by cable</div><div class="ilbtn alt" id="pf">Pairing File</div>
-      <div class="ilpanel h" id="p2"><b style="font-size:10px">Pairing File</b><div class="ilf">Lets apps on your iPhone use its developer tools</div><div class="ilbtn" id="ex">Export</div><div class="ilok h" id="sv">✓ Saved. Send it to your iPhone</div></div>`) +
-    `${phone(430, 34, `<div class="airdrop h" id="ad"><h5>AirDrop</h5><p>“MacBook” would like to share <b>pairing.plist</b></p><div class="opt" id="op">Open with SpoofMe</div><div class="opt">Decline</div></div>
-      <div class="smapp h" id="app"><div class="mp"></div><div class="sb">Search Maps</div><div class="cd"><div class="st2"><i></i>Pairing file imported</div><div class="sl">Ready</div></div></div>`)}</div>`,
+  finger: true,
+  tpl: () => `<div class="room"><div class="chips">
+      <div class="chip" id="c1"><i>1</i>Tunnel on, open SpoofMe</div>
+      <div class="chip" id="c2"><i>2</i>Tap Pair this iPhone</div>
+      <div class="chip" id="c3"><i>3</i>Tap Allow, enter passcode</div></div>
+    ${phone(420, 40, `<div class="smapp on"><div class="mp"></div><div class="sb">Search Maps</div>
+      <div class="cd"><div class="st2"><i style="background:#ffb340"></i><span id="cs">Not paired</span></div><div class="pl">Pair SpoofMe with this iPhone</div><div class="sl" id="pb">Pair this iPhone</div></div></div>
+      <div class="ialert h" id="al"><h5>Allow “SpoofMe” to pair with this iPhone?</h5><p>It will be able to use developer features on this iPhone.</p><div class="b bold" id="ok">Allow</div><div class="b">Don't Allow</div></div>
+      ${passcode}<span class="vpnb">VPN</span>`)}</div>`,
   async run(c) {
-    c.say("In iloader, open <b>Pairing File</b>"); await c.wait(400); await c.click("#pf"); c.show("#p2");
-    c.say("Click <b>Export</b>"); await c.click("#ex"); c.show("#sv"); await c.wait(600);
-    c.say("AirDrop it to your iPhone (or use Mail / iCloud Drive)"); c.show("#ad"); await c.wait(800);
-    c.say("Choose <b>SpoofMe</b>"); await c.click("#op"); c.hide("#ad"); c.show("#app");
-    c.say("Imported. Keep this file private"); await c.wait(1400);
+    c.cls("#c1", "on"); c.say("Turn your tunnel on, then open <b>SpoofMe</b>"); await c.wait(1200);
+    c.cls("#c1", "on", false); c.cls("#c1", "done"); c.cls("#c2", "on");
+    c.say("Tap <b>Pair this iPhone</b>"); await c.click("#pb"); c.set("#pb", "Pairing…"); await c.wait(500); c.show("#al");
+    c.cls("#c2", "on", false); c.cls("#c2", "done"); c.cls("#c3", "on");
+    c.say("Tap <b>Allow</b> on the alert"); await c.wait(600); await c.click("#ok"); c.hide("#al");
+    c.show("#pc"); c.say("Enter your iPhone passcode"); await c.go([508, 270], 400);
+    for (const d of c.qa("#pc .dots i")) { c.ripple(); d.classList.add("f"); await c.wait(160); }
+    await c.wait(300); c.hide("#pc");
+    c.set("#cs", "Connected"); c.q("#cs").previousElementSibling.style.background = "#8BF0C8"; c.set("#pb", "Paired ✓");
+    c.cls("#c3", "on", false); c.cls("#c3", "done");
+    c.say("Paired. No computer, no files"); await c.wait(1500);
   }
 };
 S.iGo = {
