@@ -711,10 +711,10 @@
         <li class="reveal" style="--d:.30s"><span><b>Same membership.</b> One plan covers your computer and your iPhone.</span></li>
       </ul>
       <div class="iph-cta reveal" style="--d:.34s">
-        <a class="btn primary" href="https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa" id="iphHeroBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for iPhone</a>
+        <a class="btn primary dl-ios" href="https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa" id="iphHeroBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for iPhone</a>
         <a class="btn secondary" href="/how-to#iphone">How to install</a>
       </div>
-      <p class="fine reveal" style="--d:.38s">Installed with iloader, a free tool for Mac and Windows. iPhone with iOS 17.4 or later.</p>
+      <p class="fine reveal" style="--d:.38s">Needs a SpoofMe membership: 24 hours free, then <span data-price="month">$9</span>/month. Installed with iloader, a free tool for Mac and Windows. iOS 17.4 or later.</p>
     </div>
     <div class="phone iph-phone2 reveal" style="--d:.1s" data-tilt="6" data-noglow aria-hidden="true">
       <div class="screen iph-screen" id="iphScreen">
@@ -879,11 +879,11 @@
           <h3>SpoofMe for iPhone</h3>
           <p class="dl-desc">Change your location right on your iPhone. Set it up once from your computer, then no cable needed.</p>
           <div class="chip-row" aria-hidden="true"><span class="chip on">iPhone <span>iOS 17.4 and later</span></span></div>
-          <a class="btn primary big" id="iphBtn" href="https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa">
+          <a class="btn primary big dl-ios" id="iphBtn" href="https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
             Download for iPhone
           </a>
-          <p class="dl-meta mono">SpoofMe-iPhone.ipa · iOS 17.4+</p>
+          <p class="dl-meta mono">iOS 17.4+ · membership, 24 h free</p>
           <p class="dl-help">Also get the free <b>iloader</b> for <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-darwin-universal.dmg">Mac</a> or <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-windows-x64.msi">Windows</a>. <a href="/how-to#iphone">Step-by-step guide →</a></p>
         </div>
       </article>
@@ -1205,13 +1205,21 @@ addEventListener("DOMContentLoaded", () => {
   addEventListener("keydown", e => { if (e.key === "Escape" && wrap.classList.contains("open")) close(); });
 
   /* every download button opens the sheet first */
-  const osOf = a => (a.id === "winBtn" || a.classList.contains("dl-win")) ? "win" : "mac";
-  document.querySelectorAll("#macBtn, #winBtn, .dl-mac, .dl-win").forEach(a => a.addEventListener("click", e => {
+  const osOf = a => a.classList.contains("dl-ios") ? "ios" : (a.id === "winBtn" || a.classList.contains("dl-win")) ? "win" : "mac";
+  const osName = os => os === "ios" ? "SpoofMe for iPhone" : os === "win" ? "SpoofMe for Windows" : "SpoofMe for Mac";
+  document.querySelectorAll("#macBtn, #winBtn, .dl-mac, .dl-win, .dl-ios").forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
     pendingHref = a.href; pendingOS = osOf(a);
-    $("sheetOS").textContent = pendingOS === "win" ? "SpoofMe for Windows" : "SpoofMe for Mac";
+    $("sheetOS").textContent = osName(pendingOS);
     open(a);
   }, true));
+  /* links from the install guide: spoofme.net/?get=ios|mac|win opens the same choice */
+  const getOS = params.get("get");
+  if (getOS === "ios" || getOS === "mac" || getOS === "win") {
+    const btn = document.querySelector(getOS === "ios" ? "#iphBtn" : getOS === "win" ? "#winBtn" : "#macBtn");
+    const go = () => { pendingHref = btn.href; pendingOS = getOS; $("sheetOS").textContent = osName(getOS); open(null); };
+    if (document.readyState === "complete") setTimeout(go, 700); else addEventListener("load", () => setTimeout(go, 900));
+  }
   document.querySelectorAll('.price-card a[href="#download"]').forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
     const mac = document.getElementById("macBtn");
@@ -1224,7 +1232,9 @@ addEventListener("DOMContentLoaded", () => {
   }, true));
 
   const stepsHTML = (list) => list.map((t, i) => `<div><b>${i + 1}</b><span>${t}</span></div>`).join("");
-  const installSteps = () => pendingOS === "win"
+  const installSteps = () => pendingOS === "ios"
+    ? ["On your computer, open <strong>iloader</strong>, plug in your iPhone and choose <strong>Import IPA › SpoofMe-iPhone.ipa</strong>.", "On your iPhone, turn on <strong>LocalDevVPN</strong> (or WireGuard) and open SpoofMe.", "Tap <strong>Pair this iPhone</strong>, then <strong>Allow</strong>. Then pick a place."]
+    : pendingOS === "win"
     ? ["Open <strong>SpoofMe-Windows-Setup.exe</strong>. If a blue \"Windows protected your PC\" box appears, click <strong>More info › Run anyway</strong>.", "Plug in your iPhone with a cable and tap <strong>Trust</strong>.", "Follow the setup checklist in SpoofMe, then pick a place."]
     : ["Open the downloaded file and drag <strong>SpoofMe</strong> into Applications, then open it.", "If macOS says <strong>\"SpoofMe\" Not Opened</strong>, click Done. Open <strong>System Settings › Privacy &amp; Security</strong>, scroll down, click <strong>Open Anyway</strong> and confirm. You only do this once.", "Plug in your iPhone with a cable, tap <strong>Trust</strong> and follow the checklist in SpoofMe."];
 
@@ -1236,7 +1246,7 @@ addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     startDownload();
     $("trialSteps").innerHTML = stepsHTML(installSteps());
-    $("trialGuide").href = "/how-to#" + (pendingOS === "win" ? "windows" : "mac");
+    $("trialGuide").href = "/how-to#" + (pendingOS === "ios" ? "iphone" : pendingOS === "win" ? "windows" : "mac");
     $("trialAgain").href = pendingHref;
     stage("trial");
   });
@@ -1269,7 +1279,9 @@ addEventListener("DOMContentLoaded", () => {
       $("thanksSteps").innerHTML = stepsHTML(["Switch back to the SpoofMe app.", "Wait a moment for it to unlock. If it doesn't, click <strong>I already bought it</strong> and paste the code above."]);
       $("thanksDl").style.display = "none";
     } else {
-      $("thanksSteps").innerHTML = stepsHTML([...installSteps().slice(0, 1), "In SpoofMe, click <strong>I already bought it</strong> and paste the code above.", "Plug in your iPhone and pick a place."]);
+      $("thanksSteps").innerHTML = stepsHTML(pendingOS === "ios"
+        ? [installSteps()[0], "In SpoofMe on your iPhone, open <strong>Settings › Enter code from receipt</strong> and paste the code above.", "Pair your iPhone and pick a place."]
+        : [...installSteps().slice(0, 1), "In SpoofMe, click <strong>I already bought it</strong> and paste the code above.", "Plug in your iPhone and pick a place."]);
       $("thanksDl").href = pendingHref && !pendingHref.endsWith("#") ? pendingHref : "#download";
       $("thanksDl").style.display = "";
     }
@@ -1712,7 +1724,7 @@ addEventListener("DOMContentLoaded", () => {
         <div class="sheet-head">
           <span class="os-pill" id="sheetOS">SpoofMe for Mac</span>
           <h3 id="sheetTitle">How do you want to start?</h3>
-          <p>Try everything free first, or skip straight to the full membership.</p>
+          <p>SpoofMe needs a membership: your first 24 hours are free, then <span data-price="month">$9</span>/month or <span data-price="year">$49.99</span>/year. One membership covers your computer and your iPhone.</p>
         </div>
         <div class="choices">
           <div class="choice trial" data-tilt="3">
