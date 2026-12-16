@@ -431,6 +431,15 @@ footer a { color:var(--muted); margin-right:16px; }
 .airdrop h5 { font-size:10px; margin:0 0 4px; }
 .airdrop p { font-size:8px; color:#cfcfd6; margin:0 0 8px; }
 .airdrop .opt { font-size:9px; color:#3b9bff; padding:6px; border-top:1px solid #4a4a52; }
+
+.dlist { border:1px solid var(--line); background:var(--raise); border-radius:22px; padding:24px 26px; margin:0 0 40px; }
+.dlist h3 { margin:0 0 14px; font-size:18px; font-weight:600; letter-spacing:-.02em; }
+.dgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.dgrid a { display:flex; flex-direction:column; gap:3px; padding:12px 14px; border-radius:14px; border:1px solid var(--line); text-decoration:none; color:var(--text); transition:border-color .25s, background .25s; }
+.dgrid a:hover { border-color:var(--mint); background:rgba(139,240,200,.05); }
+.dgrid b { font-weight:500; font-size:15px; } .dgrid small { color:var(--muted); font-size:12.5px; }
+.dlist .tip a { color:var(--text); }
+@media (max-width:820px) { .dgrid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -487,6 +496,18 @@ footer a { color:var(--muted); margin-right:16px; }
         <small>Download it on your computer. iloader installs it on your iPhone in step 4.</small>
       </div>
     </div>
+    <div class="dlist reveal">
+      <h3>Everything you need, direct links</h3>
+      <div class="dgrid">
+        <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-darwin-universal.dmg"><b>iloader for Mac</b><small>Computer · free · iloader-darwin-universal.dmg</small></a>
+        <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-windows-x64.msi"><b>iloader for Windows</b><small>Computer · free · iloader-windows-x64.msi</small></a>
+        <a href="https://apps.microsoft.com/detail/9PB2MZ1ZMB1S" target="_blank" rel="noopener"><b>iTunes (Windows only)</b><small>Computer · free · Microsoft Store</small></a>
+        <a href="https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa"><b>SpoofMe for iPhone</b><small>Computer · SpoofMe-iPhone.ipa</small></a>
+        <a href="https://apps.apple.com/app/id6755608044" target="_blank" rel="noopener"><b>LocalDevVPN</b><small>iPhone · free · App Store</small></a>
+        <a href="https://apps.apple.com/app/wireguard/id1441195209" target="_blank" rel="noopener"><b>WireGuard</b><small>iPhone · free · if LocalDevVPN isn't in your App Store</small></a>
+      </div>
+      <p class="tip">You need <b>one</b> tunnel app: LocalDevVPN or WireGuard. Using WireGuard? Open SpoofMe › Settings › Tunnel app › WireGuard and tap <b>Add the SpoofMe tunnel to WireGuard</b>. Or open <a href="/SpoofMe.conf">SpoofMe.conf</a> on your iPhone and share it to WireGuard.</p>
+    </div>
   </div>
 
   <section class="help" id="help">
@@ -499,6 +520,7 @@ footer a { color:var(--muted); margin-right:16px; }
       <div><h3>The Trust message never appeared</h3><p>Unplug the cable, plug it back in and unlock your iPhone. If you tapped Don't Trust by mistake, go to <b>Settings › General › Transfer or Reset iPhone › Reset › Reset Location &amp; Privacy</b>, then plug in again.</p></div>
       <div><h3>I can't find Developer Mode</h3><p>Plug your iPhone in with SpoofMe open and click <b>I can't find Developer Mode</b> in SpoofMe. It then appears at the bottom of <b>Settings › Privacy &amp; Security</b>.</p></div>
       <div><h3>iPhone app: it says Not connected</h3><p>Open <b>LocalDevVPN</b> and tap <b>Connect</b>. Check <b>Settings › Apps › SpoofMe › Local Network</b> is on, then reopen SpoofMe. The app's <b>Settings › Help</b> walks you through every fix.</p></div>
+      <div><h3>iPhone app: LocalDevVPN isn't in my App Store</h3><p>Use <a href="https://apps.apple.com/app/wireguard/id1441195209" target="_blank" rel="noopener">WireGuard</a> instead. In SpoofMe go to <b>Settings › Tunnel app</b>, choose <b>WireGuard</b> and tap <b>Add the SpoofMe tunnel to WireGuard</b>, then switch it on in WireGuard.</p></div>
       <div><h3>iPhone app: it stopped opening</h3><p>Apps installed with a free Apple ID last 7 days. Plug in, open iloader with the <b>same Apple ID</b> and <b>Import IPA</b> again. Nothing is lost.</p></div>
       <div><h3>iPhone app: after restarting my iPhone</h3><p>Turn LocalDevVPN on again and open SpoofMe while online. The first connection takes about 20 seconds while it prepares your iPhone.</p></div>
       <div><h3>iPhone app: the pairing file was refused</h3><p>This happens after an iOS update. In iloader, export a new pairing file and import it in SpoofMe's <b>Settings</b>.</p></div>
@@ -853,13 +875,13 @@ const STEPS = {
 const IPA = "https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa";
 const DEV_IOS = { k: "dev", t: "Turn on Developer Mode", body: `<ol><li>On your iPhone, open <b>Settings › Privacy &amp; Security</b>.</li><li>Scroll to the bottom, tap <b>Developer Mode</b> and switch it on.</li><li>Tap <b>Restart</b>.</li><li>After the restart, unlock, tap <b>Turn On</b> and enter your passcode.</li></ol><p class="note">An official Apple setting. Don't see it? Install SpoofMe first (step 4), then come back: it appears once a developer app is on your iPhone.</p>` };
 STEPS.ios = [
-  { k: "iGet", t: "Get iloader and LocalDevVPN", body: `<ol><li>On your computer, download <b>iloader</b> from <a href="https://iloader.app" target="_blank" rel="noopener">iloader.app</a>. It's free and open source.</li><li><b>Windows only:</b> also install <b>iTunes</b> from Apple or the Microsoft Store.</li><li>On your iPhone, get <a href="https://apps.apple.com/app/id6755608044" target="_blank" rel="noopener"><b>LocalDevVPN</b></a> from the App Store.</li><li>Open LocalDevVPN, tap <b>Connect</b> and allow the VPN.</li></ol><p class="note">LocalDevVPN only makes a private tunnel <b>inside</b> your iPhone. None of your internet traffic goes through it.</p>` },
+  { k: "iGet", t: "Get iloader and a tunnel app", body: `<ol><li>On your computer, download <b>iloader</b> for <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-darwin-universal.dmg">Mac</a> or <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-windows-x64.msi">Windows</a>. It's free and open source.</li><li><b>Windows only:</b> also install <a href="https://apps.microsoft.com/detail/9PB2MZ1ZMB1S" target="_blank" rel="noopener"><b>iTunes</b></a>.</li><li>On your iPhone, get <a href="https://apps.apple.com/app/id6755608044" target="_blank" rel="noopener"><b>LocalDevVPN</b></a>, open it, tap <b>Connect</b> and allow the VPN.</li><li><b>LocalDevVPN not in your App Store?</b> Get <a href="https://apps.apple.com/app/wireguard/id1441195209" target="_blank" rel="noopener"><b>WireGuard</b></a> instead. You'll add the SpoofMe tunnel to it in step 7.</li></ol><p class="note">The tunnel stays <b>inside</b> your iPhone so SpoofMe can reach its developer tools. None of your internet traffic goes through it.</p>` },
   DEV_IOS,
   { k: "iDl", t: "Download SpoofMe for iPhone", body: `<p>On your computer, click <a href="${IPA}" download><b>Download for iPhone</b></a> (also at the top of this tab). You get <b>SpoofMe-iPhone.ipa</b> in your Downloads.</p><p class="tip">An .ipa file is simply an iPhone app. Don't open it on your computer: iloader installs it in the next step.</p>` },
   { k: "iInstall", warn: true, t: "Install it with iloader", body: `<ol><li>Plug your iPhone into your computer, unlock it and tap <b>Trust</b> if asked.</li><li>Open iloader and sign in with an <b>Apple ID</b>. A free one works. Apple may ask you to approve the sign-in on your iPhone.</li><li>Pick your iPhone, choose <b>Import IPA</b> and select <b>SpoofMe-iPhone.ipa</b>.</li><li>Wait a few seconds until it says it's installed.</li></ol><p class="note">Your Apple ID only goes to Apple, to sign the app for your iPhone. iloader is open source and SpoofMe never sees it. Prefer to keep things separate? A spare Apple ID works just as well.</p>` },
   { k: "iTrust", warn: true, t: "Trust your Apple ID on the iPhone", body: `<p>The first time, iOS asks you to trust apps installed with your Apple ID:</p><ol><li>Open <b>Settings › General › VPN &amp; Device Management</b>.</li><li>Tap your Apple ID under <b>Developer App</b>.</li><li>Tap <b>Trust</b>, then <b>Trust</b> again.</li></ol><p class="tip">This is the normal way iPhones run apps that aren't from the App Store.</p>` },
   { k: "iPair", t: "Send the pairing file to your iPhone", body: `<ol><li>In iloader, open <b>Pairing File</b> and click <b>Export</b>.</li><li>Send the file to your iPhone with <b>AirDrop</b>, Mail or iCloud Drive.</li><li>Open it and choose <b>SpoofMe</b>, or tap <b>Import</b> inside SpoofMe and pick the file.</li></ol><p class="note">The pairing file is the key that lets SpoofMe use your iPhone's developer tools without a computer. <b>Keep it private and never share it</b>, not even with support.</p>` },
-  { k: "iGo", t: "Open SpoofMe and go anywhere", body: `<ol><li>Open SpoofMe and tap <b>Allow</b> when it asks to find devices on your local network.</li><li>Make sure <b>LocalDevVPN</b> is connected. SpoofMe shows <b>Connected</b> at the bottom.</li><li>Tap the map or search a place, then <b>Set Location</b>. Or switch to <b>Travel</b> to walk, cycle or drive there.</li></ol><p class="tip">Keep SpoofMe running in the background to hold the location. Tap <b>Real Location</b> to come back.</p>` },
+  { k: "iGo", t: "Open SpoofMe and go anywhere", body: `<ol><li>Open SpoofMe and tap <b>Allow</b> when it asks to find devices on your local network.</li><li>Make sure <b>LocalDevVPN</b> is connected. Using WireGuard? In SpoofMe tap <b>Settings › Tunnel app › WireGuard › Add the SpoofMe tunnel to WireGuard</b>, choose WireGuard, then switch on <b>SpoofMe</b> in WireGuard. SpoofMe shows <b>Connected</b> at the bottom.</li><li>Tap the map or search a place, then <b>Set Location</b>. Or switch to <b>Travel</b> to walk, cycle or drive there.</li></ol><p class="tip">Keep SpoofMe running in the background to hold the location. Tap <b>Real Location</b> to come back.</p>` },
   { k: "iRefresh", t: "Every 7 days: refresh it", body: `<p>Apple lets apps installed with a free Apple ID run for 7 days. SpoofMe shows a reminder 2 days before.</p><ol><li>Plug in, open iloader and sign in with the <b>same Apple ID</b>.</li><li>Choose <b>Import IPA</b> and select the newest SpoofMe-iPhone.ipa.</li></ol><p class="tip">Takes about a minute and keeps your places and settings. With a paid Apple Developer account it lasts a whole year.</p>` }
 ];
 const IOS_INTRO = document.getElementById("steps-ios").innerHTML;
