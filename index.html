@@ -908,7 +908,7 @@
         <li data-os="win"><b>Plug in your iPhone</b><span>Open SpoofMe and follow the checklist for Trust and Developer Mode.</span></li>
         <li data-os="ios"><b>Get iloader</b><span>Download the free iloader for <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-darwin-universal.dmg">Mac</a> or <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-windows-x64.msi">Windows</a>. On your iPhone, get <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a> (or <a href="https://apps.apple.com/app/wireguard/id1441195209">WireGuard</a>).</span></li>
         <li data-os="ios"><b>Install SpoofMe</b><span>Plug in your iPhone, sign in to iloader with an Apple ID and choose Import IPA › SpoofMe-iPhone.ipa.</span></li>
-        <li data-os="ios"><b>Pair it on your iPhone</b><span>Open SpoofMe, tap Pair this iPhone, then Allow on the alert. No files to move.</span></li>
+        <li data-os="ios"><b>Pair it on your iPhone</b><span>Tap Pair this iPhone in SpoofMe, then Pair with SpoofMe in Settings › Developer Mode and type the code. No files to move (iOS 27+).</span></li>
       </ol>
       <p class="reqs">You'll need: an iPhone on iOS 15 or later, a data cable for the first setup (after that, Wi-Fi works too), and an internet connection.</p>
       <p class="reqs">Seeing a security warning? That's normal for new independent apps. SpoofMe doesn't carry Apple's or Microsoft's paid publisher badge yet, so your computer asks you to confirm once. The app only talks to your iPhone (over the cable or your Wi-Fi) and to spoofme.net to check your plan.</p>
@@ -1233,7 +1233,7 @@ addEventListener("DOMContentLoaded", () => {
 
   const stepsHTML = (list) => list.map((t, i) => `<div><b>${i + 1}</b><span>${t}</span></div>`).join("");
   const installSteps = () => pendingOS === "ios"
-    ? ["On your computer, open <strong>iloader</strong>, plug in your iPhone and choose <strong>Import IPA › SpoofMe-iPhone.ipa</strong>.", "On your iPhone, turn on <strong>LocalDevVPN</strong> (or WireGuard) and open SpoofMe.", "Tap <strong>Pair this iPhone</strong>, then <strong>Allow</strong>. Then pick a place."]
+    ? ["On your computer, open <strong>iloader</strong>, plug in your iPhone and choose <strong>Import IPA › SpoofMe-iPhone.ipa</strong>.", "On your iPhone, turn on <strong>LocalDevVPN</strong> (or WireGuard) and open SpoofMe.", "Tap <strong>Pair this iPhone</strong>, then in <strong>Settings › Privacy &amp; Security › Developer Mode</strong> tap <strong>Pair with SpoofMe</strong> and type the code. Then pick a place."]
     : pendingOS === "win"
     ? ["Open <strong>SpoofMe-Windows-Setup.exe</strong>. If a blue \"Windows protected your PC\" box appears, click <strong>More info › Run anyway</strong>.", "Plug in your iPhone with a cable and tap <strong>Trust</strong>.", "Follow the setup checklist in SpoofMe, then pick a place."]
     : ["Open the downloaded file and drag <strong>SpoofMe</strong> into Applications, then open it.", "If macOS says <strong>\"SpoofMe\" Not Opened</strong>, click Done. Open <strong>System Settings › Privacy &amp; Security</strong>, scroll down, click <strong>Open Anyway</strong> and confirm. You only do this once.", "Plug in your iPhone with a cable, tap <strong>Trust</strong> and follow the checklist in SpoofMe."];
