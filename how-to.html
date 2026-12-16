@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How to install SpoofMe on Mac and Windows · SpoofMe</title>
+<title>How to install SpoofMe on Mac, Windows and iPhone · SpoofMe</title>
 <meta name="description" content="Step-by-step guide to download, install and set up SpoofMe on Mac or Windows, with every screen and warning shown.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
@@ -862,8 +862,9 @@ STEPS.ios = [
   { k: "iGo", t: "Open SpoofMe and go anywhere", body: `<ol><li>Open SpoofMe and tap <b>Allow</b> when it asks to find devices on your local network.</li><li>Make sure <b>LocalDevVPN</b> is connected. SpoofMe shows <b>Connected</b> at the bottom.</li><li>Tap the map or search a place, then <b>Set Location</b>. Or switch to <b>Travel</b> to walk, cycle or drive there.</li></ol><p class="tip">Keep SpoofMe running in the background to hold the location. Tap <b>Real Location</b> to come back.</p>` },
   { k: "iRefresh", t: "Every 7 days: refresh it", body: `<p>Apple lets apps installed with a free Apple ID run for 7 days. SpoofMe shows a reminder 2 days before.</p><ol><li>Plug in, open iloader and sign in with the <b>same Apple ID</b>.</li><li>Choose <b>Import IPA</b> and select the newest SpoofMe-iPhone.ipa.</li></ol><p class="tip">Takes about a minute and keeps your places and settings. With a paid Apple Developer account it lasts a whole year.</p>` }
 ];
+const IOS_INTRO = document.getElementById("steps-ios").innerHTML;
 for (const os of ["mac", "win", "ios"]) {
-  document.getElementById("steps-" + os).innerHTML = STEPS[os].map((s, i) => `
+  document.getElementById("steps-" + os).innerHTML = (os === "ios" ? IOS_INTRO : "") + STEPS[os].map((s, i) => `
     <section class="st">
       <div class="txt reveal"><span class="no">STEP ${String(i + 1).padStart(2, "0")}</span><h2>${s.t}</h2>${s.warn ? SAFE : ""}${s.body}</div>
       <figure class="box reveal ${os === "ios" ? "iph" : os}" data-scene="${s.k}" data-os="${os}"><div class="scr"></div><figcaption class="cap"><span></span></figcaption></figure>
