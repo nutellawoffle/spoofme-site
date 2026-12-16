@@ -373,6 +373,64 @@ footer a { color:var(--muted); margin-right:16px; }
 .flist div { display:grid; grid-template-columns:1fr 90px 60px; padding:6px 16px; font-size:10px; color:#ddd; }
 .flist div.hd { color:#999; font-size:9.5px; }
 .flist div.sel { background:rgba(76,194,255,.2); }
+
+.seg .newb { font:600 9px "Geist Mono", monospace; letter-spacing:.06em; text-transform:uppercase; padding:2px 6px; border-radius:999px; background:rgba(160,140,255,.18); color:var(--ghost); }
+.seg button[aria-selected="true"] .newb { background:rgba(6,32,24,.15); color:#062018; }
+.iosintro { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); gap:40px; align-items:center; padding:10px 0 46px; }
+.iosintro h2 { font-size:clamp(26px,3vw,36px); letter-spacing:-.035em; line-height:1.08; margin:10px 0 14px; font-weight:600; }
+.iosintro h2 span { color:var(--mint); }
+.iosintro p { color:#C9C9D1; margin:0 0 12px; }
+.ipacard { border:1px solid var(--line); background:var(--raise); border-radius:22px; padding:26px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.ipacard .ipaic { width:64px; height:64px; border-radius:16px; background:#09090B; border:1px solid #26262e; display:grid; place-items:center; margin-bottom:4px; }
+.ipacard .ipaic svg { width:40px; }
+.ipacard b { font-weight:600; }
+.ipacard small { color:var(--muted); font-size:13px; }
+.ipacard .btn { margin:10px 0 2px; }
+@media (max-width:820px) { .iosintro { grid-template-columns:1fr; } }
+.ilw { position:absolute; inset:0; background:#101015; display:flex; flex-direction:column; }
+.ilw .ilt { display:flex; align-items:center; gap:7px; padding:8px 10px; border-bottom:1px solid #22222a; font-size:10px; font-weight:600; }
+.ilw .ilt i { width:14px; height:14px; border-radius:4px; background:linear-gradient(135deg,#5b8cff,#a06bff); }
+.ilw .ilb { flex:1; padding:12px; display:flex; flex-direction:column; gap:8px; position:relative; }
+.ilf { height:24px; border-radius:6px; background:#1c1c23; border:1px solid #2a2a33; font-size:9px; color:#8b8b96; display:flex; align-items:center; padding:0 8px; }
+.ilf.foc { border-color:#5b8cff; color:#ddd; }
+.ilbtn { padding:7px 10px; border-radius:7px; background:#5b8cff; color:#fff; font-size:9.5px; font-weight:600; text-align:center; }
+.ilbtn.alt { background:#24242c; color:#ddd; }
+.ildev { display:flex; align-items:center; gap:8px; padding:8px; border-radius:8px; border:1px solid #2a2a33; font-size:9.5px; }
+.ildev.sel { border-color:#5b8cff; background:rgba(91,140,255,.1); }
+.ildev .ph { width:12px; height:20px; border-radius:3px; border:1.5px solid #aaa; }
+.ilrow { display:flex; gap:8px; }
+.ilrow > * { flex:1; }
+.ilpanel { position:absolute; inset:0; background:#101015; padding:12px; display:flex; flex-direction:column; gap:8px; }
+.ilok { color:#8BF0C8; font-size:10px; display:flex; align-items:center; gap:6px; }
+.store { position:absolute; inset:0; background:#000; padding:34px 10px 0; z-index:10; }
+.store .ap { display:flex; gap:9px; align-items:center; }
+.store .ap .ic { width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,#2c7bff,#1747c9); display:grid; place-items:center; font-size:16px; }
+.store .ap b { font-size:10px; display:block; }
+.store .ap small { font-size:8px; color:#8e8e93; }
+.store .get { margin-left:auto; padding:4px 12px; border-radius:999px; background:#2c2c2e; color:#3b9bff; font-size:9px; font-weight:700; }
+.vpn { position:absolute; inset:0; background:#0b0b10; z-index:12; padding:40px 12px 0; text-align:center; }
+.vpn h6 { font-size:12px; margin:0 0 18px; }
+.vpn .big { width:70px; height:70px; border-radius:50%; margin:0 auto 12px; border:2px solid #333; display:grid; place-items:center; font-size:9px; color:#aaa; transition:all .35s; }
+.vpn .big.on { border-color:#34c759; color:#34c759; box-shadow:0 0 0 8px rgba(52,199,89,.12); }
+.vpnb { position:absolute; top:7px; right:12px; font-size:7px; font-weight:800; padding:1px 3px; border-radius:3px; background:#fff; color:#000; z-index:50; }
+.smapp { position:absolute; inset:0; z-index:12; background:#cfe3d9; overflow:hidden; }
+.smapp .mp { position:absolute; inset:-20px; background:
+  linear-gradient(90deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/60px 60px,
+  linear-gradient(0deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/60px 60px, #dfe9e2; transition:transform 1.4s cubic-bezier(.6,0,.2,1); }
+.smapp .sb { position:absolute; left:8px; right:8px; top:30px; height:20px; border-radius:7px; background:rgba(40,40,46,.92); font-size:8px; color:#aaa; display:flex; align-items:center; padding:0 8px; }
+.smapp .cd { position:absolute; left:6px; right:6px; bottom:8px; border-radius:14px; background:rgba(28,28,32,.96); padding:8px; }
+.smapp .cd .st2 { font-size:7.5px; display:flex; align-items:center; gap:4px; color:#ccc; margin-bottom:6px; }
+.smapp .cd .st2 i { width:6px; height:6px; border-radius:50%; background:#8BF0C8; }
+.smapp .cd .seg2 { display:flex; background:#2c2c32; border-radius:6px; padding:2px; font-size:7px; margin-bottom:6px; }
+.smapp .cd .seg2 span { flex:1; text-align:center; padding:2px; border-radius:4px; color:#ccc; }
+.smapp .cd .seg2 span.on { background:#55555e; color:#fff; }
+.smapp .cd .pl { font-size:8.5px; font-weight:600; margin-bottom:6px; }
+.smapp .cd .sl { background:#8BF0C8; color:#062018; font-weight:700; font-size:8.5px; border-radius:7px; padding:6px; text-align:center; }
+.smapp .pin2 { position:absolute; left:50%; top:42%; width:14px; height:14px; margin:-7px; border-radius:50%; background:#8BF0C8; border:3px solid #fff; box-shadow:0 0 0 6px rgba(139,240,200,.3); }
+.airdrop { position:absolute; left:11px; right:11px; top:96px; background:rgba(44,44,50,.97); border-radius:13px; z-index:40; padding:10px; text-align:center; }
+.airdrop h5 { font-size:10px; margin:0 0 4px; }
+.airdrop p { font-size:8px; color:#cfcfd6; margin:0 0 8px; }
+.airdrop .opt { font-size:9px; color:#3b9bff; padding:6px; border-top:1px solid #4a4a52; }
 </style>
 </head>
 <body>
@@ -390,6 +448,7 @@ footer a { color:var(--muted); margin-right:16px; }
     <span class="knob" aria-hidden="true"></span>
     <button role="tab" aria-selected="true" data-os="mac">Mac</button>
     <button role="tab" aria-selected="false" data-os="win">Windows</button>
+    <button role="tab" aria-selected="false" data-os="ios">iPhone app <span class="newb">New</span></button>
   </div>
   <ul class="needs"><li>Your iPhone</li><li>A data cable</li><li id="needOS">A Mac (Apple chip or Intel)</li><li>About 5 minutes</li></ul>
 
@@ -412,6 +471,23 @@ footer a { color:var(--muted); margin-right:16px; }
 <div class="wrap">
   <div class="steps" id="steps-mac"></div>
   <div class="steps" id="steps-win" hidden></div>
+  <div class="steps" id="steps-ios" hidden>
+    <div class="iosintro reveal">
+      <div>
+        <p class="eyebrow">SpoofMe for iPhone</p>
+        <h2>Change your location <span>right on your iPhone.</span></h2>
+        <p>No computer needed after setup. You install it once with a free tool called iloader, then teleport, or walk, cycle and drive along real roads, all from your iPhone.</p>
+        <p class="tip">Same membership as the computer app: your first 24 hours are free, and one membership covers up to 3 devices.</p>
+      </div>
+      <div class="ipacard">
+        <div class="ipaic"><svg viewBox="0 0 30 26" aria-hidden="true"><g transform="translate(9,-5)"><path d="M12 2.5c-4.4 0-8 3.4-8 7.8C4 16 12 23 12 23s8-7 8-12.7c0-4.4-3.6-7.8-8-7.8z" fill="none" stroke="#A08CFF" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></g><path d="M12 2.5c-4.4 0-8 3.4-8 7.8C4 16 12 23 12 23s8-7 8-12.7c0-4.4-3.6-7.8-8-7.8z" fill="#8BF0C8"/><circle cx="12" cy="10.3" r="3" fill="#09090B"/></svg></div>
+        <b>SpoofMe-iPhone.ipa</b>
+        <small>For iPhone · iOS 17.4 or later</small>
+        <a class="btn" href="https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa" download>Download for iPhone <span aria-hidden="true">↓</span></a>
+        <small>Download it on your computer. iloader installs it on your iPhone in step 4.</small>
+      </div>
+    </div>
+  </div>
 
   <section class="help" id="help">
     <h2>Stuck on a step?</h2>
@@ -422,6 +498,10 @@ footer a { color:var(--muted); margin-right:16px; }
       <div><h3>SpoofMe can't find my iPhone</h3><p>Unlock your iPhone and use a cable that can transfer data, not a charge-only one. On Windows, install <b>Apple Devices</b> from the Microsoft Store.</p></div>
       <div><h3>The Trust message never appeared</h3><p>Unplug the cable, plug it back in and unlock your iPhone. If you tapped Don't Trust by mistake, go to <b>Settings › General › Transfer or Reset iPhone › Reset › Reset Location &amp; Privacy</b>, then plug in again.</p></div>
       <div><h3>I can't find Developer Mode</h3><p>Plug your iPhone in with SpoofMe open and click <b>I can't find Developer Mode</b> in SpoofMe. It then appears at the bottom of <b>Settings › Privacy &amp; Security</b>.</p></div>
+      <div><h3>iPhone app: it says Not connected</h3><p>Open <b>LocalDevVPN</b> and tap <b>Connect</b>. Check <b>Settings › Apps › SpoofMe › Local Network</b> is on, then reopen SpoofMe. The app's <b>Settings › Help</b> walks you through every fix.</p></div>
+      <div><h3>iPhone app: it stopped opening</h3><p>Apps installed with a free Apple ID last 7 days. Plug in, open iloader with the <b>same Apple ID</b> and <b>Import IPA</b> again. Nothing is lost.</p></div>
+      <div><h3>iPhone app: after restarting my iPhone</h3><p>Turn LocalDevVPN on again and open SpoofMe while online. The first connection takes about 20 seconds while it prepares your iPhone.</p></div>
+      <div><h3>iPhone app: the pairing file was refused</h3><p>This happens after an iOS update. In iloader, export a new pairing file and import it in SpoofMe's <b>Settings</b>.</p></div>
       <div><h3>Does it need the cable every time?</h3><p>The cable is only needed for the first setup. After that SpoofMe can connect over the same Wi-Fi too, or you can set it to cable only in the app.</p></div>
     </div>
   </section>
@@ -769,14 +849,145 @@ const STEPS = {
   ]
 };
 
-for (const os of ["mac", "win"]) {
+
+const IPA = "https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa";
+const DEV_IOS = { k: "dev", t: "Turn on Developer Mode", body: `<ol><li>On your iPhone, open <b>Settings › Privacy &amp; Security</b>.</li><li>Scroll to the bottom, tap <b>Developer Mode</b> and switch it on.</li><li>Tap <b>Restart</b>.</li><li>After the restart, unlock, tap <b>Turn On</b> and enter your passcode.</li></ol><p class="note">An official Apple setting. Don't see it? Install SpoofMe first (step 4), then come back: it appears once a developer app is on your iPhone.</p>` };
+STEPS.ios = [
+  { k: "iGet", t: "Get iloader and LocalDevVPN", body: `<ol><li>On your computer, download <b>iloader</b> from <a href="https://iloader.app" target="_blank" rel="noopener">iloader.app</a>. It's free and open source.</li><li><b>Windows only:</b> also install <b>iTunes</b> from Apple or the Microsoft Store.</li><li>On your iPhone, get <a href="https://apps.apple.com/app/id6755608044" target="_blank" rel="noopener"><b>LocalDevVPN</b></a> from the App Store.</li><li>Open LocalDevVPN, tap <b>Connect</b> and allow the VPN.</li></ol><p class="note">LocalDevVPN only makes a private tunnel <b>inside</b> your iPhone. None of your internet traffic goes through it.</p>` },
+  DEV_IOS,
+  { k: "iDl", t: "Download SpoofMe for iPhone", body: `<p>On your computer, click <a href="${IPA}" download><b>Download for iPhone</b></a> (also at the top of this tab). You get <b>SpoofMe-iPhone.ipa</b> in your Downloads.</p><p class="tip">An .ipa file is simply an iPhone app. Don't open it on your computer: iloader installs it in the next step.</p>` },
+  { k: "iInstall", warn: true, t: "Install it with iloader", body: `<ol><li>Plug your iPhone into your computer, unlock it and tap <b>Trust</b> if asked.</li><li>Open iloader and sign in with an <b>Apple ID</b>. A free one works. Apple may ask you to approve the sign-in on your iPhone.</li><li>Pick your iPhone, choose <b>Import IPA</b> and select <b>SpoofMe-iPhone.ipa</b>.</li><li>Wait a few seconds until it says it's installed.</li></ol><p class="note">Your Apple ID only goes to Apple, to sign the app for your iPhone. iloader is open source and SpoofMe never sees it. Prefer to keep things separate? A spare Apple ID works just as well.</p>` },
+  { k: "iTrust", warn: true, t: "Trust your Apple ID on the iPhone", body: `<p>The first time, iOS asks you to trust apps installed with your Apple ID:</p><ol><li>Open <b>Settings › General › VPN &amp; Device Management</b>.</li><li>Tap your Apple ID under <b>Developer App</b>.</li><li>Tap <b>Trust</b>, then <b>Trust</b> again.</li></ol><p class="tip">This is the normal way iPhones run apps that aren't from the App Store.</p>` },
+  { k: "iPair", t: "Send the pairing file to your iPhone", body: `<ol><li>In iloader, open <b>Pairing File</b> and click <b>Export</b>.</li><li>Send the file to your iPhone with <b>AirDrop</b>, Mail or iCloud Drive.</li><li>Open it and choose <b>SpoofMe</b>, or tap <b>Import</b> inside SpoofMe and pick the file.</li></ol><p class="note">The pairing file is the key that lets SpoofMe use your iPhone's developer tools without a computer. <b>Keep it private and never share it</b>, not even with support.</p>` },
+  { k: "iGo", t: "Open SpoofMe and go anywhere", body: `<ol><li>Open SpoofMe and tap <b>Allow</b> when it asks to find devices on your local network.</li><li>Make sure <b>LocalDevVPN</b> is connected. SpoofMe shows <b>Connected</b> at the bottom.</li><li>Tap the map or search a place, then <b>Set Location</b>. Or switch to <b>Travel</b> to walk, cycle or drive there.</li></ol><p class="tip">Keep SpoofMe running in the background to hold the location. Tap <b>Real Location</b> to come back.</p>` },
+  { k: "iRefresh", t: "Every 7 days: refresh it", body: `<p>Apple lets apps installed with a free Apple ID run for 7 days. SpoofMe shows a reminder 2 days before.</p><ol><li>Plug in, open iloader and sign in with the <b>same Apple ID</b>.</li><li>Choose <b>Import IPA</b> and select the newest SpoofMe-iPhone.ipa.</li></ol><p class="tip">Takes about a minute and keeps your places and settings. With a paid Apple Developer account it lasts a whole year.</p>` }
+];
+for (const os of ["mac", "win", "ios"]) {
   document.getElementById("steps-" + os).innerHTML = STEPS[os].map((s, i) => `
     <section class="st">
       <div class="txt reveal"><span class="no">STEP ${String(i + 1).padStart(2, "0")}</span><h2>${s.t}</h2>${s.warn ? SAFE : ""}${s.body}</div>
-      <figure class="box reveal ${os}" data-scene="${s.k}" data-os="${os}"><div class="scr"></div><figcaption class="cap"><span></span></figcaption></figure>
+      <figure class="box reveal ${os === "ios" ? "iph" : os}" data-scene="${s.k}" data-os="${os}"><div class="scr"></div><figcaption class="cap"><span></span></figcaption></figure>
     </section>`).join("");
 }
 
+
+/* ---------------- iPhone app scenes ---------------- */
+const ilwin = (inner) => `<div class="room"><div class="lap"><div class="ilw"><div class="ilt"><i></i>iloader</div><div class="ilb">${inner}</div></div></div><div class="lapbase"></div>`;
+S.iGet = {
+  finger: true,
+  tpl: () => `<div class="room"><div class="chips">
+      <div class="chip" id="c1"><i>1</i>Computer: get iloader</div>
+      <div class="chip" id="c2"><i>2</i>iPhone: get LocalDevVPN</div>
+      <div class="chip" id="c3"><i>3</i>Tap Connect, then Allow</div></div>
+    ${phone(420, 40, `<div class="store"><div class="ap"><div class="ic">⇄</div><div><b>LocalDevVPN</b><small>Developer Tools</small></div><span class="get" id="get">GET</span></div></div>
+      <div class="vpn h" id="v"><h6>LocalDevVPN</h6><div class="big" id="big">Connect</div><div style="font-size:8px;color:#8e8e93" id="vs">Not connected</div></div>
+      <div class="ialert h" id="al"><h5>“LocalDevVPN” Would Like to Add VPN Configurations</h5><p>All network activity on this iPhone may be filtered or monitored when using VPN.</p><div class="b bold" id="ok">Allow</div><div class="b">Don't Allow</div></div>
+      <span class="vpnb h" id="vb">VPN</span>`)}</div>`,
+  async run(c) {
+    c.cls("#c1", "on"); c.say("Download <b>iloader</b> on your computer from iloader.app"); await c.wait(1500);
+    c.cls("#c1", "on", false); c.cls("#c1", "done"); c.cls("#c2", "on");
+    c.say("On your iPhone, get <b>LocalDevVPN</b> from the App Store"); await c.wait(400);
+    await c.click("#get"); c.set("#get", "OPEN"); await c.wait(500); await c.click("#get"); c.show("#v");
+    c.cls("#c2", "on", false); c.cls("#c2", "done"); c.cls("#c3", "on");
+    c.say("Tap <b>Connect</b>"); await c.click("#big"); c.show("#al");
+    c.say("Tap <b>Allow</b>"); await c.wait(500); await c.click("#ok"); c.hide("#al");
+    c.cls("#big", "on"); c.set("#big", "Connected"); c.set("#vs", "Tunnel is up"); c.show("#vb");
+    c.say("Connected. Leave it on while you use SpoofMe"); await c.wait(1400);
+  }
+};
+S.iDl = {
+  tpl: () => mdesk(mwin(50, 34, 540, 310, "spoofme.net/how-to", `<div class="site"><div class="addr"><span>🔒</span>spoofme.net/how-to</div><div style="display:grid;place-items:center;height:80%"><div style="text-align:center"><div class="appic" style="margin:0 auto 10px">${LOGO}</div><b style="font-size:13px">SpoofMe for iPhone</b><div style="margin-top:12px"><span class="sbtn" id="dl">Download for iPhone ↓</span></div></div></div></div>` +
+    `<div class="pop h" id="pop"><div class="prow" id="prow"><span class="fic">IPA</span><div><b>SpoofMe-iPhone.ipa</b><div class="bar"><i id="bar"></i></div><small id="psz">Downloading…</small></div></div></div>`)),
+  async run(c) {
+    c.say("Click <b>Download for iPhone</b> on your computer");
+    await c.wait(500); await c.click("#dl");
+    c.show("#pop"); await c.css("#bar", { width: "100%" }, 1300);
+    c.set("#psz", "Done · in Downloads"); c.say("It's in your <b>Downloads</b>. iloader installs it next"); await c.wait(1400);
+  }
+};
+S.iInstall = {
+  tpl: () => ilwin(`<div class="ilf" id="em">Apple ID</div><div class="ilf" id="pw">Password</div><div class="ilbtn" id="si">Sign in</div>
+      <div class="ilpanel h" id="p2"><div class="ildev" id="dv"><span class="ph"></span>iPhone · connected by cable</div><div class="ilrow"><div class="ilbtn alt">Install SideStore</div><div class="ilbtn" id="imp">Import IPA</div></div><div class="ilbtn alt">Pairing File</div>
+        <div class="prow h" id="pr" style="padding:0"><span class="fic">IPA</span><div><b>SpoofMe-iPhone.ipa</b><div class="bar" style="width:200px"><i id="bar"></i></div><small id="ps">Signing and installing…</small></div></div></div>`) +
+    `<svg class="cable on" viewBox="0 0 640 400"><path d="M398 280 C 460 300, 470 380, 508 352"/></svg>${phone(430, 34, `<div class="ialert h" id="tr"><h5>Trust This Computer?</h5><p>Your settings and data will be accessible from this computer.</p><div class="b bold" id="tt">Trust</div><div class="b">Don't Trust</div></div>`)}</div>`,
+  async run(c) {
+    c.say("Plug in your iPhone and tap <b>Trust</b>"); c.show("#tr"); await c.wait(700); await c.click("#tt"); c.hide("#tr");
+    c.say("Open iloader and sign in with an <b>Apple ID</b>");
+    await c.click("#em"); c.cls("#em", "foc"); c.set("#em", ""); await c.type("#em", "you@icloud.com", 45);
+    await c.click("#pw"); c.cls("#em", "foc", false); c.cls("#pw", "foc"); c.set("#pw", "••••••••••");
+    await c.click("#si"); c.show("#p2");
+    c.say("Pick your iPhone, then <b>Import IPA</b>"); await c.click("#dv"); c.cls("#dv", "sel");
+    await c.click("#imp"); c.say("Select <b>SpoofMe-iPhone.ipa</b>"); c.show("#pr");
+    await c.css("#bar", { width: "100%" }, 2000); c.set("#ps", "Installed on your iPhone ✓");
+    c.say("Installed. SpoofMe is on your iPhone"); await c.wait(1400);
+  }
+};
+S.iTrust = {
+  finger: true,
+  tpl: () => `<div class="room"><div class="chips">
+      <div class="chip" id="c1"><i>1</i>Settings › General</div>
+      <div class="chip" id="c2"><i>2</i>VPN &amp; Device Management</div>
+      <div class="chip" id="c3"><i>3</i>Your Apple ID › Trust</div></div>
+    ${phone(420, 40, `<div class="ios" id="s1"><div class="nv">‹ Settings</div><h6>General</h6><div class="grp">${["About","Software Update","AirDrop","AppleCare","CarPlay","Date &amp; Time","Keyboard","Language &amp; Region"].map(n => `<div class="row">${n}<span class="v">›</span></div>`).join("")}<div class="row" id="vdm">VPN &amp; Device Management<span class="v">›</span></div></div></div>
+      <div class="ios slide h" id="s2"><div class="nv">‹ General</div><h6>VPN &amp; Device Management</h6><div class="lbl">VPN</div><div class="grp"><div class="row">VPN<span class="v">Connected</span></div></div><div class="lbl">DEVELOPER APP</div><div class="grp"><div class="row" id="aid">you@icloud.com<span class="v">›</span></div></div></div>
+      <div class="ios slide h" id="s3"><div class="nv">‹ Back</div><h6 style="font-size:11px">Apps from you@icloud.com</h6><div class="grp"><div class="row" id="tb" style="color:#3b9bff;justify-content:center">Trust “you@icloud.com”</div></div><div class="grp"><div class="row">SpoofMe<span class="v" id="vv">Not verified</span></div></div></div>
+      <div class="ialert h" id="al"><h5>Trust “you@icloud.com” Apps on This iPhone</h5><p>Trusting will allow apps from this developer to be used on your iPhone.</p><div class="b bold" id="ok">Trust</div><div class="b">Cancel</div></div>`)}</div>`,
+  async run(c) {
+    c.cls("#c1", "on"); c.say("Open <b>Settings › General</b>"); await c.wait(700);
+    c.say("Tap <b>VPN &amp; Device Management</b>"); await c.click("#vdm"); c.show("#s2");
+    c.cls("#c1", "on", false); c.cls("#c1", "done"); c.cls("#c2", "on"); await c.wait(400);
+    c.say("Tap your Apple ID under <b>Developer App</b>"); await c.click("#aid"); c.show("#s3");
+    c.cls("#c2", "on", false); c.cls("#c2", "done"); c.cls("#c3", "on");
+    c.say("Tap <b>Trust</b>"); await c.click("#tb"); c.show("#al"); await c.wait(500); await c.click("#ok"); c.hide("#al");
+    c.set("#vv", "Verified"); c.cls("#c3", "on", false); c.cls("#c3", "done");
+    c.say("Done. SpoofMe can open now"); await c.wait(1300);
+  }
+};
+S.iPair = {
+  tpl: () => ilwin(`<div class="ildev sel"><span class="ph"></span>iPhone · connected by cable</div><div class="ilbtn alt" id="pf">Pairing File</div>
+      <div class="ilpanel h" id="p2"><b style="font-size:10px">Pairing File</b><div class="ilf">Lets apps on your iPhone use its developer tools</div><div class="ilbtn" id="ex">Export</div><div class="ilok h" id="sv">✓ Saved. Send it to your iPhone</div></div>`) +
+    `${phone(430, 34, `<div class="airdrop h" id="ad"><h5>AirDrop</h5><p>“MacBook” would like to share <b>pairing.plist</b></p><div class="opt" id="op">Open with SpoofMe</div><div class="opt">Decline</div></div>
+      <div class="smapp h" id="app"><div class="mp"></div><div class="sb">Search Maps</div><div class="cd"><div class="st2"><i></i>Pairing file imported</div><div class="sl">Ready</div></div></div>`)}</div>`,
+  async run(c) {
+    c.say("In iloader, open <b>Pairing File</b>"); await c.wait(400); await c.click("#pf"); c.show("#p2");
+    c.say("Click <b>Export</b>"); await c.click("#ex"); c.show("#sv"); await c.wait(600);
+    c.say("AirDrop it to your iPhone (or use Mail / iCloud Drive)"); c.show("#ad"); await c.wait(800);
+    c.say("Choose <b>SpoofMe</b>"); await c.click("#op"); c.hide("#ad"); c.show("#app");
+    c.say("Imported. Keep this file private"); await c.wait(1400);
+  }
+};
+S.iGo = {
+  finger: true,
+  tpl: () => `<div class="room"><div class="chips">
+      <div class="chip" id="c1"><i>1</i>Allow Local Network</div>
+      <div class="chip" id="c2"><i>2</i>Pick a place</div>
+      <div class="chip" id="c3"><i>3</i>Set Location</div></div>
+    ${phone(420, 40, `<div class="smapp on" id="app"><div class="mp" id="mp"></div><div class="sb" id="sb">Search Maps</div><div class="pin2 h" id="pin"></div>
+      <div class="cd"><div class="st2"><i></i><span id="cs">Connected</span></div><div class="seg2"><span class="on">Teleport</span><span>Travel</span></div><div class="pl" id="pl">Tap the map or search</div><div class="sl" id="sl">Set Location</div></div></div>
+      <div class="ialert h" id="al"><h5>“SpoofMe” Would Like to Find Devices on Local Networks</h5><p>SpoofMe connects to this iPhone's own developer service.</p><div class="b">Don't Allow</div><div class="b bold" id="ok">Allow</div></div>
+      <span class="vpnb">VPN</span>`)}</div>`,
+  async run(c) {
+    c.cls("#c1", "on"); c.show("#al"); c.say("Open SpoofMe and tap <b>Allow</b>"); await c.wait(700); await c.click("#ok"); c.hide("#al");
+    c.cls("#c1", "on", false); c.cls("#c1", "done"); c.cls("#c2", "on");
+    c.say("Search a place, or tap the map"); await c.click("#sb"); c.set("#sb", ""); await c.type("#sb", "Eiffel Tower", 60);
+    await c.css("#mp", { transform: "translate(-40px,-30px) scale(1.3)" }, 1200); c.set("#pl", "Eiffel Tower · Paris"); c.show("#pin");
+    c.cls("#c2", "on", false); c.cls("#c2", "done"); c.cls("#c3", "on");
+    c.say("Tap <b>Set Location</b>"); await c.click("#sl"); c.set("#cs", "Location active"); c.set("#sl", "You're in Paris ✓");
+    c.cls("#c3", "on", false); c.cls("#c3", "done");
+    c.say("Your iPhone is in Paris now, in every app"); await c.wait(1800);
+  }
+};
+S.iRefresh = {
+  tpl: () => ilwin(`<div class="ildev sel"><span class="ph"></span>iPhone · connected by cable</div><div class="ilrow"><div class="ilbtn alt">Install SideStore</div><div class="ilbtn" id="imp">Import IPA</div></div>
+      <div class="prow h" id="pr" style="padding:0"><span class="fic">IPA</span><div><b>SpoofMe-iPhone.ipa</b><div class="bar" style="width:200px"><i id="bar"></i></div><small id="ps">Refreshing…</small></div></div>`) +
+    `<svg class="cable on" viewBox="0 0 640 400"><path d="M398 280 C 460 300, 470 380, 508 352"/></svg>${phone(430, 34, `<div class="ialert on" style="top:120px"><h5>SpoofMe expires in 2 days</h5><p>Refresh it with iloader on your computer to keep it working.</p></div>`)}</div>`,
+  async run(c) {
+    c.say("SpoofMe reminds you 2 days before it expires"); await c.wait(1300);
+    c.say("Plug in, open iloader, <b>Import IPA</b> again"); await c.click("#imp"); c.show("#pr");
+    await c.css("#bar", { width: "100%" }, 1500); c.set("#ps", "Good for another 7 days ✓");
+    c.say("Done. Your places and settings stay"); await c.wait(1400);
+  }
+};
 /* ---------------- player ---------------- */
 const ABORT = new Error("abort");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -838,15 +1049,14 @@ const seg = document.querySelector(".seg"), knob = seg.querySelector(".knob");
 const moveKnob = b => { knob.style.left = b.offsetLeft + "px"; knob.style.width = b.offsetWidth + "px"; };
 function pick(os, push) {
   seg.querySelectorAll("button").forEach(b => { const on = b.dataset.os === os; b.setAttribute("aria-selected", on); if (on) moveKnob(b); });
-  document.getElementById("steps-mac").hidden = os !== "mac";
-  document.getElementById("steps-win").hidden = os !== "win";
-  document.getElementById("needOS").textContent = os === "mac" ? "A Mac (Apple chip or Intel)" : "A Windows 10 or 11 PC";
+  for (const o of ["mac", "win", "ios"]) document.getElementById("steps-" + o).hidden = os !== o;
+  document.getElementById("needOS").textContent = os === "mac" ? "A Mac (Apple chip or Intel)" : os === "win" ? "A Windows 10 or 11 PC" : "A Mac or PC, just once";
   document.querySelectorAll("#steps-" + os + " .reveal").forEach(el => el.classList.add("in"));
-  if (push) history.replaceState(null, "", "#" + (os === "mac" ? "mac" : "windows"));
+  if (push) history.replaceState(null, "", "#" + (os === "mac" ? "mac" : os === "win" ? "windows" : "iphone"));
 }
 seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => pick(b.dataset.os, true)));
 const h = location.hash.toLowerCase();
-const guess = h === "#windows" ? "win" : h === "#mac" ? "mac" : (/Win/i.test(navigator.platform || navigator.userAgent) ? "win" : "mac");
+const guess = h === "#windows" ? "win" : h === "#mac" ? "mac" : (h === "#iphone" || h === "#ios") ? "ios" : (/Win/i.test(navigator.platform || navigator.userAgent) ? "win" : "mac");
 pick(guess, false);
 addEventListener("resize", () => moveKnob(seg.querySelector('[aria-selected="true"]')));
 document.fonts && document.fonts.ready.then(() => moveKnob(seg.querySelector('[aria-selected="true"]')));
