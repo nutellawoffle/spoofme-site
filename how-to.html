@@ -1,13 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-look="new">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* the visitor's look, kept in this browser only: new unless they chose classic */
+(function(d){var c=false;try{c=localStorage.getItem("spoofme-look")==="classic"}catch(e){}d.dataset.look=c?"classic":"new";d.classList.add("js")})(document.documentElement);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
 <title>How to install SpoofMe on Mac, Windows and iPhone · SpoofMe</title>
 <meta name="description" content="Step-by-step guide to download, install and set up SpoofMe on Mac or Windows, with every screen and warning shown.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
-<style>
+<style id="cl">
 :root { --bg:#09090B; --raise:#121216; --line:#222229; --text:#EDEDEF; --muted:#8B8B96; --mint:#8BF0C8; --ghost:#A08CFF; --warn:#FF8A6B; --ease:cubic-bezier(.22,1,.36,1); }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
@@ -90,6 +93,7 @@ footer { border-top:1px solid var(--line); padding:28px 0 40px; color:var(--mute
 footer a { color:var(--muted); margin-right:16px; }
 .reveal { opacity:0; transform:translateY(18px); transition:opacity .8s var(--ease), transform .8s var(--ease); }
 .reveal.in { opacity:1; transform:none; }
+.lookbtn { appearance:none; border:0; background:transparent; color:var(--text); width:38px; height:38px; border-radius:50%; display:grid; place-items:center; cursor:pointer; opacity:.8; margin-right:-10px; } .lookbtn:hover { opacity:1; background:rgba(255,255,255,.08); }
 
 @media (max-width:900px) {
   .safe { grid-template-columns:1fr; gap:24px; padding:28px 24px; }
@@ -441,18 +445,35 @@ footer a { color:var(--muted); margin-right:16px; }
 .dlist .tip a { color:var(--text); }
 @media (max-width:820px) { .dgrid { grid-template-columns:1fr; } }
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0C0F'/%3E%3Cpath d='M16 5c-5 0-9 3.9-9 8.8C7 20.200 16 28 16 28s9-7.800 9-14.200C25 8.900 21 5 16 5z' fill='%238BF0C8'/%3E%3Ccircle cx='16' cy='13.700' r='3.400' fill='%230B0C0F'/%3E%3C/svg%3E">
+<style>html[data-look="new"] .only-classic,html[data-look="classic"] .only-new{display:none!important}@view-transition{navigation:auto}</style>
+<link rel="stylesheet" id="nw1" href="/new.css?v=1"><link rel="stylesheet" id="nw2" href="/page.css?v=1">
+<script>
+/* one page, two looks: switch the stylesheets (Google Fonts is only asked for in the classic look) */
+window.spoofLook=function(v){var c=v==="classic",$=function(i){return document.getElementById(i)};$("nw1").media=$("nw2").media=c?"not all":"all";if(c&&!$("gf")){var l=document.createElement("link");l.id="gf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@500&display=swap";document.head.appendChild(l)}document.querySelector('meta[name="theme-color"]').content=c?"#09090B":"#FFFFFF"};
+spoofLook(document.documentElement.dataset.look);
+</script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}.steps[hidden]{display:block!important}</style></noscript>
 </head>
-<body>
-<header class="top"><div class="wrap">
+<body class="guide">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 30 26"><path class="pin-ghost" transform="translate(9 -5)" d="M12 2.5c-4.4 0-8 3.4-8 7.8C4 16 12 23 12 23s8-7 8-12.7c0-4.4-3.6-7.8-8-7.8z"/><path class="pin-real" d="M12 2.5c-4.4 0-8 3.4-8 7.8C4 16 12 23 12 23s8-7 8-12.7c0-4.4-3.6-7.8-8-7.8z"/><circle class="pin-hole" cx="12" cy="10.3" r="3"/></symbol></svg>
+<header class="nav only-new" id="nav" data-tone="clear"><div class="nav-in">
+  <a class="brand" href="/" aria-label="SpoofMe home"><svg aria-hidden="true"><use href="#logo"/></svg>SpoofMe</a>
+  <nav class="nav-links" aria-label="Main"><a href="/#privacy">Privacy</a><a href="/#features">Features</a><a href="/#download">Devices</a><a href="/#pricing">Price</a><a href="/#faq">Help</a><a href="/how-to" aria-current=page>Setup guide</a></nav>
+  <div class="nav-end"><button class="icbtn" data-look-open aria-label="Choose a look: new or classic" title="New or classic look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.8a8.200 8.200 0 0 1 0 16.400z" fill="currentColor"/></svg></button><a class="btn sm" href="/#download">Get SpoofMe</a><button class="icbtn burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button></div>
+</div></header>
+<div class="menu only-new" id="menu"><a href="/#privacy" style="--i:0">Privacy</a><a href="/#features" style="--i:1">Features</a><a href="/#download" style="--i:2">Devices</a><a href="/#pricing" style="--i:3">Price</a><a href="/#faq" style="--i:4">Help</a><a href="/how-to" style="--i:5">Setup guide</a><div class="menu-look"><p>Look</p><div data-look-seg></div></div></div>
+<header class="top only-classic"><div class="wrap">
   <a class="brand" href="/"><svg viewBox="0 0 30 26" aria-hidden="true"><g transform="translate(9,-5)"><path d="M12 2.5c-4.4 0-8 3.4-8 7.8C4 16 12 23 12 23s8-7 8-12.7c0-4.4-3.6-7.8-8-7.8z" fill="none" stroke="#A08CFF" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></g><path d="M12 2.5c-4.4 0-8 3.4-8 7.8C4 16 12 23 12 23s8-7 8-12.7c0-4.4-3.6-7.8-8-7.8z" fill="#8BF0C8"/><circle cx="12" cy="10.3" r="3" fill="#09090B"/></svg><span>spoof<b>me</b></span></a>
-  <nav><a href="/">Home</a><a href="#help">Help</a><a class="cta" href="/#download">Download</a></nav>
+  <nav><a href="/">Home</a><a href="#help">Help</a><button class="lookbtn" data-look-open aria-label="Choose a look: new or classic" title="New or classic look"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg></button><a class="cta" href="/#download">Download</a></nav>
 </div></header>
 
 <main>
 <section class="hero"><div class="wrap">
-  <p class="eyebrow">Install guide</p>
-  <h1>From download to <em>anywhere</em> in five minutes.</h1>
-  <p class="lead">Every click, every screen and every warning, shown step by step. Choose your computer:</p>
+  <p class="eyebrow"><span class="only-classic">Install guide</span><span class="only-new">Setup guide</span></p>
+  <h1 class="only-classic">From download to <em>anywhere</em> in five minutes.</h1>
+  <h1 class="only-new">Set up in about five minutes.</h1>
+  <p class="lead">Every click, every screen and every warning, shown step by step. What are you setting up?</p>
   <div class="seg" role="tablist" aria-label="Your computer">
     <span class="knob" aria-hidden="true"></span>
     <button role="tab" aria-selected="true" data-os="mac">Mac</button>
@@ -464,7 +485,7 @@ footer a { color:var(--muted); margin-right:16px; }
   <div class="safe reveal" style="text-align:left">
     <div>
       <div class="shield"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div>
-      <h2>SpoofMe is <span>100% safe.</span><br>So why the warnings?</h2>
+      <h2>SpoofMe is <span>safe.</span><br>So why the warnings?</h2>
       <p>Apple and Microsoft show a warning for any app that isn't registered with their paid developer programs. SpoofMe is a new independent app and isn't registered yet, so your computer asks you to confirm the first time.</p>
       <p>The warning is about who made the app. It doesn't mean anything harmful was found. You confirm once and it never shows again. Each warning below is marked <b style="color:var(--mint);font-weight:500">Safe to continue</b>.</p>
     </div>
@@ -537,7 +558,9 @@ footer a { color:var(--muted); margin-right:16px; }
 </div>
 </main>
 
-<footer><div class="wrap"><a href="/">Home</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="mailto:support@spoofme.net">support@spoofme.net</a></div></footer>
+<footer class="only-classic"><div class="wrap"><a href="/">Home</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="mailto:support@spoofme.net">support@spoofme.net</a><br><span class="only-classic" style="display:inline-flex;align-items:center;gap:12px;margin-top:14px">Look <span data-look-seg></span></span></div></footer>
+<footer class="foot only-new"><div class="foot-row"><div class="foot-links"><a href="/">Home</a><a href="/how-to">Setup guide</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a><a href="mailto:support@spoofme.net">support@spoofme.net</a></div><div class="look-row"><span>Look</span><div data-look-seg></div></div></div><p class="legal">SpoofMe is independent and isn&rsquo;t made, endorsed or sponsored by Apple. iPhone, Mac and iOS are trademarks of Apple Inc. Built by Adi, <a href="https://www.instagram.com/nutellawoffle" rel="noopener">@nutellawoffle</a> on Instagram.</p></footer>
+
 
 <script>
 (() => {
@@ -553,10 +576,11 @@ const mdesk = inner => `<div class="mdesk"><div class="mbar"><b>Finder</b><span>
 const mwin = (x, y, w, h, title, inner, cls = "", id = "") => `<div class="mwin ${cls}" ${id ? `id="${id}"` : ""} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="tb"><i></i><i></i><i></i><span>${title}</span></div><div class="wc">${inner}</div></div>`;
 const wdesk = inner => `<div class="wdesk">${inner}<div class="taskbar"><i class="tst"></i><i></i><i style="background:#f2c94c"></i><i style="background:#2f80ed"></i><i></i><span class="clock">9:41<br>12-12-2026</span></div></div>`;
 const wwin = (x, y, w, h, title, inner, cls = "", id = "") => `<div class="wwin ${cls}" ${id ? `id="${id}"` : ""} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="tb">${title}<span class="ctl"><b>─</b><b>▢</b><b>✕</b></span></div><div class="wc">${inner}</div></div>`;
-const site = os => `<div class="site"><div class="addr"><span>🔒</span>spoofme.net<span class="dli" id="dli">⤓</span></div><div class="snav"><span class="sbrand">spoof<b>me</b></span><small>Pricing · Help · Download</small></div>
-  <div class="shero"><h3>Where to next?</h3><p>Free for your first 24 hours. No credit card needed.</p><div class="sbtns">${os === "mac"
-    ? `<span class="sbtn" id="dl">Download for Mac</span><span class="sbtn gh">Windows</span>`
-    : `<span class="sbtn" id="dl">Download for Windows</span><span class="sbtn gh">Mac</span>`}</div></div></div>`;
+const nw = () => document.documentElement.dataset.look !== "classic";
+const site = os => `<div class="site${nw() ? " nw" : ""}"><div class="addr"><span>🔒</span>spoofme.net<span class="dli" id="dli">⤓</span></div><div class="snav"><span class="sbrand">${nw() ? "SpoofMe" : "spoof<b>me</b>"}</span><small>${nw() ? "Privacy · Devices · Price · Help" : "Pricing · Help · Download"}</small></div>
+  <div class="shero"><h3>${nw() ? "Privacy has a<br>new address." : "Where to next?"}</h3><p>Free for your first 24 hours. No credit card needed.</p><div class="sbtns">${os === "mac"
+    ? `<span class="sbtn" id="dl">${nw() ? "Get" : "Download"} for Mac</span><span class="sbtn gh">Windows</span>`
+    : `<span class="sbtn" id="dl">${nw() ? "Get" : "Download"} for Windows</span><span class="sbtn gh">Mac</span>`}</div></div></div>`;
 const uac = (file, origin) => `<div class="dim h" id="dim"></div><div class="uac h" id="uac"><div class="hd">User Account Control</div><div class="bd"><h4>Do you want to allow this app from an unknown publisher to make changes to your device?</h4><div class="ap">${APPIC("sm")}${file}</div><div class="meta">Publisher: Unknown<br>File origin: ${origin}</div></div><div class="ft"><span class="wbtn acc" id="yes">Yes</span><span class="wbtn">No</span></div></div>`;
 const passcode = `<div class="pcode h" id="pc"><h5>Enter iPhone Passcode</h5><div class="dots">${"<i></i>".repeat(6)}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n => `<i>${n}</i>`).join("")}</div></div>`;
 const phone = (x, y, inner) => `<div class="phone" style="left:${x}px;top:${y}px"><div class="scrn"><div class="island"></div><div class="lock"><b>9:41</b><small>Saturday 12 December</small></div>${inner}</div></div>`;
@@ -572,7 +596,7 @@ S.mDownload = {
   tpl: () => mdesk(mwin(50, 34, 540, 310, "spoofme.net", site("mac") +
     `<div class="pop h" id="pop"><div class="prow" id="prow"><span class="fic">DMG</span><div><b>SpoofMe-macOS-AppleSilicon.dmg</b><div class="bar"><i id="bar"></i></div><small id="psz">Downloading…</small></div></div></div>`)),
   async run(c) {
-    c.say("Click <b>Download for Mac</b> on spoofme.net");
+    c.say(`Click <b>${nw() ? "Get" : "Download"} for Mac</b> on spoofme.net, then <b>start your trial</b>`);
     await c.wait(500); await c.click("#dl");
     c.show("#pop"); c.say("It goes to your <b>Downloads</b> folder");
     await c.css("#bar", { width: "100%" }, 1800);
@@ -756,7 +780,7 @@ S.wDownload = {
     `<div class="fly h" id="fly"><b class="fh">Downloads</b><div class="frow"><span class="fic">EXE</span><div><b>SpoofMe-Windows-Setup.exe</b><div class="bar" id="fbar"><i id="bar"></i></div><small id="fw">Downloading…</small><div class="fbtns gone" id="fb"><span class="wbtn" id="keep">Keep</span><span class="wbtn">Delete</span></div></div></div></div>
      <div class="kd h" id="kd"><b>Make sure you trust SpoofMe-Windows-Setup.exe before you open it</b><p>This file isn't commonly downloaded yet, so your browser can't check it against other downloads.</p><span class="lnk" id="sm">Show more ⌄</span><div class="more gone" id="mo"><span class="lnk2" id="ka">Keep anyway</span></div><div class="ft"><span class="wbtn">Delete</span><span class="wbtn">Cancel</span></div></div>`,
   async run(c) {
-    c.say("Click <b>Download for Windows</b> on spoofme.net");
+    c.say(`Click <b>${nw() ? "Get" : "Download"} for Windows</b> on spoofme.net, then <b>start your trial</b>`);
     await c.wait(400); await c.click("#dl");
     c.show("#fly"); await c.css("#bar", { width: "100%" }, 1500);
     c.cls("#fbar", "gone"); c.set("#fw", "isn't commonly downloaded. Make sure you trust it before you open it."); c.cls("#fw", "warn"); c.cls("#fb", "gone", false);
@@ -853,7 +877,7 @@ const PLACE = { k: "place", t: "Pick a place", body: `<p>Search for anywhere, cl
 
 const STEPS = {
   mac: [
-    { k: "mDownload", t: "Download SpoofMe", body: `<p>On <a href="/#download">spoofme.net</a>, click <b>Download for Mac</b>. The site picks the right version for your Mac, Apple chip or Intel, by itself.</p><p class="tip">The file lands in your <b>Downloads</b> folder.</p>` },
+    { k: "mDownload", t: "Download SpoofMe", body: `<p>On <a href="/?get=mac">spoofme.net</a>, choose <b>Mac</b>, then <b>Download &amp; start trial</b>. Have an older Mac with an Intel chip? Choose <b>Intel</b> first.</p><p class="tip">The file lands in your <b>Downloads</b> folder.</p>` },
     { k: "mDrag", t: "Drag it into Applications", body: `<p>Open <b>SpoofMe-macOS</b> from Downloads. In the window that opens, drag the SpoofMe icon onto the <b>Applications</b> folder.</p><p class="tip">Afterwards you can eject the SpoofMe disk in Finder.</p>` },
     { k: "mBlocked", warn: true, t: "Open it and click Done", body: `<p>Open <b>Applications</b> and double-click <b>SpoofMe</b>. The first time, macOS says <b>“SpoofMe” Not Opened</b>. Click <b>Done</b>.</p><p class="note">Don't click Move to Bin. macOS shows this exact message for every app that isn't registered with Apple's paid developer program. Nothing was found in SpoofMe.</p>` },
     { k: "mAllow", warn: true, t: "Click Open Anyway", body: `<ol><li>Open <b>System Settings</b> and click <b>Privacy &amp; Security</b>.</li><li>Scroll down to <b>Security</b>. You'll see “SpoofMe” was blocked to protect your Mac.</li><li>Click <b>Open Anyway</b> and enter your Mac password.</li><li>Click <b>Open Anyway</b> once more.</li></ol><p class="tip">You only do this once. After that SpoofMe opens like any other app.</p>` },
@@ -862,7 +886,7 @@ const STEPS = {
     PLACE
   ],
   win: [
-    { k: "wDownload", warn: true, t: "Download SpoofMe", body: `<p>On <a href="/#download">spoofme.net</a>, click <b>Download for Windows</b>. Your browser may say the file <b>isn't commonly downloaded</b>:</p><ol><li><b>Chrome:</b> click <b>Keep</b>.</li><li><b>Edge:</b> click <b>Keep</b> (or <b>··· › Keep</b>), then <b>Show more › Keep anyway</b>.</li></ol><p class="note">Browsers say this about any new file that not many people have downloaded yet.</p>` },
+    { k: "wDownload", warn: true, t: "Download SpoofMe", body: `<p>On <a href="/?get=win">spoofme.net</a>, choose <b>Windows</b>, then <b>Download &amp; start trial</b>. Your browser may say the file <b>isn't commonly downloaded</b>:</p><ol><li><b>Chrome:</b> click <b>Keep</b>.</li><li><b>Edge:</b> click <b>Keep</b> (or <b>··· › Keep</b>), then <b>Show more › Keep anyway</b>.</li></ol><p class="note">Browsers say this about any new file that not many people have downloaded yet.</p>` },
     { k: "wSmart", warn: true, t: "Click More info, then Run anyway", body: `<p>Open <b>SpoofMe-Windows-Setup.exe</b> from Downloads. If a blue <b>Windows protected your PC</b> box appears, click <b>More info</b>, then <b>Run anyway</b>.</p><p class="note">Windows shows this for apps without a paid Microsoft publisher certificate. “Unknown publisher” means exactly that, nothing more.</p>` },
     { k: "wInstall", t: "Click Yes, then install", body: `<ol><li>Windows asks if the app can make changes. Click <b>Yes</b>.</li><li>Click <b>Next</b>, then <b>Install</b>.</li><li>Click <b>Finish</b>. SpoofMe opens, and there's a shortcut on your desktop.</li></ol>` },
     { k: "wStore", t: "Get Apple Devices", body: `<p>Windows needs Apple's free iPhone driver to see your iPhone. Open the <b>Microsoft Store</b>, search <b>Apple Devices</b> and click <b>Get</b>.</p><p class="tip">Already have iTunes? You can skip this step.</p>` },
@@ -1099,5 +1123,6 @@ addEventListener("resize", () => moveKnob(seg.querySelector('[aria-selected="tru
 document.fonts && document.fonts.ready.then(() => moveKnob(seg.querySelector('[aria-selected="true"]')));
 })();
 </script>
+<script src="/look.js?v=1"></script>
 </body>
 </html>

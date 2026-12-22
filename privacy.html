@@ -1,13 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-look="new">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* the visitor's look, kept in this browser only: new unless they chose classic */
+(function(d){var c=false;try{c=localStorage.getItem("spoofme-look")==="classic"}catch(e){}d.dataset.look=c?"classic":"new";d.classList.add("js")})(document.documentElement);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
 <title>Privacy Notice · SpoofMe</title>
 <meta name="description" content="What SpoofMe collects and why.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
+<style id="cl">
   :root { --bg:#09090B; --raise:#121216; --line:#222229; --text:#EDEDEF; --muted:#8B8B96; --mint:#8BF0C8; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.7 "Geist", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
@@ -30,50 +33,74 @@
   footer a { color:var(--muted); margin-right:16px; }
   @media (max-width:560px) { nav a { margin-left:12px; } }
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0C0F'/%3E%3Cpath d='M16 5c-5 0-9 3.9-9 8.8C7 20.200 16 28 16 28s9-7.800 9-14.200C25 8.900 21 5 16 5z' fill='%238BF0C8'/%3E%3Ccircle cx='16' cy='13.700' r='3.400' fill='%230B0C0F'/%3E%3C/svg%3E">
+<style>html[data-look="new"] .only-classic,html[data-look="classic"] .only-new{display:none!important}@view-transition{navigation:auto}</style>
+<link rel="stylesheet" id="nw1" href="/new.css?v=1"><link rel="stylesheet" id="nw2" href="/page.css?v=1">
+<script>
+/* one page, two looks: switch the stylesheets (Google Fonts is only asked for in the classic look) */
+window.spoofLook=function(v){var c=v==="classic",$=function(i){return document.getElementById(i)};$("nw1").media=$("nw2").media=c?"not all":"all";$("cl").media=c?"all":"not all";if(c&&!$("gf")){var l=document.createElement("link");l.id="gf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap";document.head.appendChild(l)}document.querySelector('meta[name="theme-color"]').content=c?"#09090B":"#FFFFFF"};
+spoofLook(document.documentElement.dataset.look);
+</script>
 </head>
-<body>
-<header><div class="wrap"><a class="brand" href="/">spoof<b>me</b></a>
+<body class="legal-page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 30 26"><path class="pin-ghost" transform="translate(9 -5)" d="M12 2.5c-4.4 0-8 3.4-8 7.8C4 16 12 23 12 23s8-7 8-12.7c0-4.4-3.6-7.8-8-7.8z"/><path class="pin-real" d="M12 2.5c-4.4 0-8 3.4-8 7.8C4 16 12 23 12 23s8-7 8-12.7c0-4.4-3.6-7.8-8-7.8z"/><circle class="pin-hole" cx="12" cy="10.3" r="3"/></symbol></svg>
+<header class="nav only-new" id="nav" data-tone="clear"><div class="nav-in">
+  <a class="brand" href="/" aria-label="SpoofMe home"><svg aria-hidden="true"><use href="#logo"/></svg>SpoofMe</a>
+  <nav class="nav-links" aria-label="Main"><a href="/#privacy">Privacy</a><a href="/#features">Features</a><a href="/#download">Devices</a><a href="/#pricing">Price</a><a href="/#faq">Help</a><a href="/how-to">Setup guide</a></nav>
+  <div class="nav-end"><button class="icbtn" data-look-open aria-label="Choose a look: new or classic" title="New or classic look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.8a8.200 8.200 0 0 1 0 16.400z" fill="currentColor"/></svg></button><a class="btn sm" href="/#download">Get SpoofMe</a><button class="icbtn burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button></div>
+</div></header>
+<div class="menu only-new" id="menu"><a href="/#privacy" style="--i:0">Privacy</a><a href="/#features" style="--i:1">Features</a><a href="/#download" style="--i:2">Devices</a><a href="/#pricing" style="--i:3">Price</a><a href="/#faq" style="--i:4">Help</a><a href="/how-to" style="--i:5">Setup guide</a><div class="menu-look"><p>Look</p><div data-look-seg></div></div></div>
+<header class="only-classic"><div class="wrap"><a class="brand" href="/">spoof<b>me</b></a>
 <nav><a href="/terms">Terms</a><a href="/privacy" aria-current="page">Privacy</a><a href="/refunds">Refunds</a></nav></div></header>
 <main><div class="wrap">
 <h1>Privacy Notice</h1>
-<p class="updated">Last updated 9 December 2026</p>
-<div class="note">The short version: SpoofMe talks to your iPhone directly over a cable on your own computer. We don't see where you are, where you send your iPhone, or anything on it.</div>
-<p>This notice explains what information SpoofMe and spoofme.net collect, and why. SpoofMe is run by <b>Aditya Jindal</b>, India. Contact: <a href="mailto:support@spoofme.net">support@spoofme.net</a>.</p>
+<p class="updated">Last updated 22 December 2026</p>
+<div class="note">We don&rsquo;t know where you are. Your real location, the places you pick and what&rsquo;s on your iPhone never reach our server.</div>
+<p>This notice explains what information SpoofMe (the apps for Mac, Windows and iPhone) and spoofme.net collect, and why. SpoofMe is run by <b>Aditya Jindal</b>, India. Contact: <a href="mailto:support@spoofme.net">support@spoofme.net</a>.</p>
 
-<h2>What stays on your computer</h2>
+<h2>What stays on your devices</h2>
 <ul>
-<li>Your iPhone's details, its real location and every location you set stay on your computer. They aren't sent to us.</li>
-<li>Your settings, such as which iPhones you've set up, are saved in a file on your computer.</li>
+<li>Your iPhone&rsquo;s details and its real location stay on your own computer and iPhone.</li>
+<li>The locations you set are never sent to us. The map services listed below see only what they need to draw a map or find a place.</li>
+<li>Your settings, favourites and iPhone pairing are saved on the device you made them on.</li>
+<li>SpoofMe has no accounts and no sign-in.</li>
 </ul>
 
-<h2>What we collect</h2>
+<h2>What our server keeps</h2>
 <ul>
-<li><b>Trial:</b> a random ID for your computer and the time your free trial started, so the 24-hour trial can't be restarted by reinstalling. It doesn't include your name.</li>
-<li><b>Account:</b> your email address, if you sign in to subscribe, and a one-time code we email you to confirm it.</li>
-<li><b>Subscription:</b> whether your subscription is active, which plan you're on and when it renews. We get this from Paddle.</li>
-<li><b>Support:</b> anything you send us by email.</li>
+<li><b>Free day:</b> a scrambled code for each device and the time your free trial started, so the 24 hours can&rsquo;t be restarted by reinstalling. The code doesn&rsquo;t include your name and can&rsquo;t be turned back into your device&rsquo;s own ID.</li>
+<li><b>Membership:</b> whether it&rsquo;s active, which plan you&rsquo;re on, when it renews, Paddle&rsquo;s customer and receipt numbers, and the scrambled codes of up to three devices that use it.</li>
 </ul>
+<p>That is the whole list. There is no place in it for a location. The server runs on Cloudflare, which sees your internet address when an app checks its membership, as any web host does. We don&rsquo;t save it.</p>
+
+<h2>Email</h2>
+<p>If you buy, Paddle shares your email address with us so we can help with your order. If you write to us, we keep the conversation so we can answer it.</p>
 
 <h2>Payments</h2>
 <p>Payments are handled by Paddle, our Merchant of Record. Paddle collects your payment details, billing address and tax information under its own <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a>. We never see your full card number or UPI details.</p>
 
-<h2>Other services the app uses</h2>
-<p>To show the map and find places, the app connects to:</p>
+<h2>Other services the apps use</h2>
+<p>A map has to come from somewhere, and so do search results. To work, the apps connect to:</p>
 <ul>
-<li>Esri and OpenStreetMap, for map images</li>
-<li>OpenStreetMap Nominatim, when you search for a place or SpoofMe looks up a place name</li>
-<li>ipwho.is or ipapi.co, to show roughly where your real location is on the map</li>
+<li><b>On a computer:</b> OpenFreeMap for the map, OpenStreetMap to search places, look up the name of a place you pick and plan travel routes, ipwho.is or ipapi.co to show roughly where you are before you choose a place, and public libraries (cdnjs, Google Fonts) for the map software and lettering.</li>
+<li><b>On iPhone:</b> Apple Maps for the map, search and directions, and GitHub for the Apple developer file SpoofMe needs after a restart.</li>
 </ul>
-<p>These services see your computer's internet address, as with any website, and the search words you type. They don't receive anything from your iPhone.</p>
+<p>Like any website, these services see your internet address, along with what they need to answer: the words you search, the part of the map you look at, or the start and end of a trip you plan. We don&rsquo;t send them your name, and we don&rsquo;t send them your iPhone&rsquo;s real location.</p>
 
 <h2>The website</h2>
-<p>spoofme.net doesn't use advertising or tracking cookies. Our host, Netlify, keeps standard server logs, such as your internet address and browser type, to run and protect the site.</p>
+<ul>
+<li>We don&rsquo;t use advertising, analytics or tracking cookies.</li>
+<li>spoofme.net is hosted on GitHub Pages, which keeps standard server logs, such as your internet address, to run and protect the site. Downloads come from GitHub too.</li>
+<li>The homepage shows your time zone, language, device and screen size. Your browser works that out by itself. We use the time zone to show your currency and don&rsquo;t save any of it.</li>
+<li>Paddle&rsquo;s checkout loads when you get close to the prices or open the checkout. Paddle may set its own cookies to run the payment and prevent fraud.</li>
+<li>If you choose the new or classic look, that choice is remembered in your browser only. The classic look also loads its lettering from Google Fonts and its globe from public code libraries.</li>
+</ul>
 
 <h2>Why we use your information</h2>
-<p>Only to provide SpoofMe: run the trial, let you sign in, check your subscription, answer support emails and send you important emails about your account. We don't sell your information or use it for advertising.</p>
+<p>Only to provide SpoofMe: run the free day, check your membership, answer support emails and send you important emails about your membership. We don't sell your information or use it for advertising.</p>
 
 <h2>How long we keep it</h2>
-<p>We keep account and subscription records while you're a customer and for as long as tax and accounting law requires afterwards. Trial records are kept so trials can't be repeated. You can ask us to delete your account at any time.</p>
+<p>We keep membership records while you're a customer and for as long as tax and accounting law requires afterwards. Trial records are kept so trials can't be repeated. You can ask us to delete your membership record at any time.</p>
 
 <h2>Your rights</h2>
 <p>Depending on where you live, you can ask to see, correct, export or delete your information, or object to how we use it. Email <a href="mailto:support@spoofme.net">support@spoofme.net</a> and we'll reply within 30 days. You can also complain to your local data protection authority.</p>
@@ -84,6 +111,9 @@
 <h2>Changes</h2>
 <p>If we change this notice, we'll update the date at the top. For important changes we'll email subscribers.</p>
 </div></main>
-<footer><div class="wrap"><a href="/">spoofme.net</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="mailto:support@spoofme.net">support@spoofme.net</a></div></footer>
+<footer class="only-classic"><div class="wrap"><a href="/">spoofme.net</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="mailto:support@spoofme.net">support@spoofme.net</a><br><span class="only-classic" style="display:inline-flex;align-items:center;gap:12px;margin-top:14px">Look <span data-look-seg></span></span></div></footer>
+<footer class="foot only-new"><div class="foot-row"><div class="foot-links"><a href="/">Home</a><a href="/how-to">Setup guide</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a><a href="mailto:support@spoofme.net">support@spoofme.net</a></div><div class="look-row"><span>Look</span><div data-look-seg></div></div></div><p class="legal">SpoofMe is independent and isn&rsquo;t made, endorsed or sponsored by Apple. iPhone, Mac and iOS are trademarks of Apple Inc. Built by Adi, <a href="https://www.instagram.com/nutellawoffle" rel="noopener">@nutellawoffle</a> on Instagram.</p></footer>
+
+<script src="/look.js?v=1"></script>
 </body>
 </html>
