@@ -515,6 +515,7 @@
   .hero-iph svg { width: 18px; height: 18px; }
   .dl-grid { grid-template-columns: repeat(3, 1fr); max-width: 1180px; }
   @media (max-width: 1080px) { .dl-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) { .dl-grid { grid-template-columns: 1fr; } }
   .iph { display: grid; grid-template-columns: 1fr auto; gap: 72px; align-items: center; }
   .iph ul { list-style: none; padding: 0; margin: 28px 0 30px; display: grid; gap: 14px; }
   .iph li { display: flex; gap: 12px; color: var(--muted); font-size: 15px; }
@@ -709,7 +710,7 @@
     <div>
       <p class="kicker reveal"><span class="dot"></span>New · SpoofMe for iPhone</p>
       <h2 class="reveal">Now right on your iPhone.</h2>
-      <p class="sub reveal" style="--d:.08s;margin-bottom:0">The full SpoofMe app, on your iPhone. Set it up once from your computer, then change your location anywhere, anytime. No cable, no laptop.</p>
+      <p class="sub reveal" style="--d:.08s;margin-bottom:0">The full SpoofMe app, on your iPhone. Install it from your computer, then change your location anywhere, anytime, without a cable.</p>
       <ul>
         <li class="reveal" style="--d:.12s"><span><b>Teleport in one tap.</b> Search a place or tap the map, then Set Location.</span></li>
         <li class="reveal" style="--d:.18s"><span><b>Travel mode.</b> Walk, cycle or drive along real roads at your own speed.</span></li>
@@ -717,10 +718,10 @@
         <li class="reveal" style="--d:.30s"><span><b>Same membership.</b> One plan covers your computer and your iPhone.</span></li>
       </ul>
       <div class="iph-cta reveal" style="--d:.34s">
-        <a class="btn primary dl-ios" href="https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa" id="iphHeroBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for iPhone</a>
+        <a class="btn primary dl-ios" href="https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa" id="iphHeroBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download on a computer</a>
         <a class="btn secondary" href="/how-to#iphone">How to install</a>
       </div>
-      <p class="fine reveal" style="--d:.38s">Needs a SpoofMe membership: 24 hours free, then <span data-price="month">$9</span>/month. Installed with iloader, a free tool for Mac and Windows. iOS 17.4 or later.</p>
+      <p class="fine reveal" style="--d:.38s">Needs a SpoofMe membership: 24 hours free, then <span data-price="month">$9</span>/month. <span class="dl-ios-note">Press it on a Mac or PC, not on your iPhone.</span> iOS 17.4 or later.</p>
     </div>
     <div class="phone iph-phone2 reveal" style="--d:.1s" data-tilt="6" data-noglow aria-hidden="true">
       <div class="screen iph-screen" id="iphScreen">
@@ -883,14 +884,14 @@
             <span class="newtag mono">New</span>
           </div>
           <h3>SpoofMe for iPhone</h3>
-          <p class="dl-desc">Change your location right on your iPhone. Set it up once from your computer, then no cable needed.</p>
+          <p class="dl-desc">Change your location right on your iPhone. You install it from a Mac or PC.</p>
           <div class="chip-row" aria-hidden="true"><span class="chip on">iPhone <span>iOS 17.4 and later</span></span></div>
           <a class="btn primary big dl-ios" id="iphBtn" href="https://github.com/nutellawoffle/spoof-me/releases/download/ios-latest/SpoofMe-iPhone.ipa">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-            Download for iPhone
+            Download on a computer
           </a>
           <p class="dl-meta mono">iOS 17.4+ · membership, 24 h free</p>
-          <p class="dl-help">Also get the free <b>iloader</b> for <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-darwin-universal.dmg">Mac</a> or <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-windows-x64.msi">Windows</a>. <a href="/how-to#iphone">Step-by-step guide →</a></p>
+          <p class="dl-help"><b class="dl-ios-note">Press it on a Mac or PC, not on your iPhone.</b> Also get the free <b>iloader</b> for <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-darwin-universal.dmg">Mac</a> or <a href="https://github.com/nab138/iloader/releases/latest/download/iloader-windows-x64.msi">Windows</a>. <a href="/how-to#iphone">Step-by-step guide →</a></p>
         </div>
       </article>
     </div>
@@ -1439,7 +1440,7 @@
 })();
 </script>
 
-<script src="/start.js?v=1"></script>
+<script src="/start.js?v=2"></script>
 <script src="/look.js?v=1"></script>
 
 <script>

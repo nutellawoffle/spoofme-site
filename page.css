@@ -45,6 +45,7 @@ html { scroll-padding-top: 90px; }
 /* the little spoofme.net inside the animations wears the new look too */
 .site.nw { background: #fff; color: #1D1D1F; } .site.nw .addr { background: #F0F0F3; color: #666; } .site.nw .addr .dli { color: #333; } .site.nw .snav { border-color: #EEEEF1; } .site.nw .sbrand b { color: inherit; } .site.nw .shero { padding-top: 34px; } .site.nw .shero h3 { font-size: 34px; line-height: 1.02; letter-spacing: -.045em; } .site.nw .shero p { color: #6A6A71; } .site.nw .sbtn.gh { border-color: transparent; background: #ECECF0; color: #1D1D1F; }
 @media (max-width: 820px) { .guide .seg button { padding: 10px 17px; font-size: 15px; } }
+@media (max-width: 480px) { .guide .ipacard { padding: 28px 18px; } .guide .ipacard .btn { font-size: 16.5px; } }
 
 /* ---------- legal pages ---------- */
 .legal-page main { padding: clamp(112px, 15vw, 180px) 0 clamp(80px, 11vw, 140px); }
